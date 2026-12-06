@@ -1,0 +1,959 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+<!-- This site is hosted on Netlify. Anyone can build and deploy a site
+     like this one for free: https://netlify.new/?utm_campaign=loops&utm_source=ai-legible&utm_medium=owned&utm_content=comment&utm_id=ce83a8e8-aca5-4d87-91cf-c193215cc12d
+     Netlify hosting facts for this site: static/SSR served via Netlify Edge. -->
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>El Precio Justo Familiar</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #0f172a;
+            color: white;
+            overflow: hidden;
+        }
+
+        /* Ocultar vistas por defecto */
+        .view-section {
+            display: none;
+            height: 100vh;
+            width: 100vw;
+            flex-direction: column;
+        }
+
+        .active-view {
+            display: flex;
+        }
+
+        /* Efecto para los productos misteriosos */
+        .mystery-wrapper {
+            position: relative;
+            width: 100%;
+            aspect-ratio: 1/1;
+            border-radius: 0.5rem;
+            overflow: hidden;
+            background: #fff;
+        }
+
+        .mystery-normal {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+            clip-path: polygon(0 0, 50% 0, 50% 100%, 0 100%);
+        }
+
+        .mystery-mask {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+            filter: contrast(1000%) grayscale(100%) brightness(0.6);
+            clip-path: polygon(50% 0, 100% 0, 100% 100%, 50% 100%);
+        }
+
+        .mystery-overlay {
+            position: absolute;
+            inset: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 6rem;
+            font-weight: 900;
+            color: rgba(255, 255, 255, 0.9);
+            text-shadow: 0 0 15px black;
+            pointer-events: none;
+            z-index: 10;
+        }
+
+        /* Barra de progreso de tiempo */
+        #timer-bar {
+            transition: width 0.5s linear;
+        }
+
+        /* Input del móvil */
+        input[type="number"]::-webkit-inner-spin-button,
+        input[type="number"]::-webkit-outer-spin-button {
+            -webkit-appearance: none;
+            margin: 0;
+        }
+
+        .product-image {
+            object-fit: contain;
+            width: 100%;
+            aspect-ratio: 1/1;
+            background: white;
+            border-radius: 0.5rem;
+        }
+
+        /* Animaciones añadidas */
+        @keyframes slideInRight {
+            from {
+                opacity: 0;
+                transform: translateX(30px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        .lb-item {
+            animation: slideInRight 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+            opacity: 0;
+        }
+
+        @keyframes popIn {
+            0% {
+                opacity: 0;
+                transform: scale(0.8);
+            }
+
+            70% {
+                opacity: 1;
+                transform: scale(1.05);
+            }
+
+            100% {
+                opacity: 1;
+                transform: scale(1);
+            }
+        }
+
+        .animate-popIn {
+            animation: popIn 0.5s ease-out forwards;
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- VISTA 1: INICIO -->
+    <div id="view-init" class="view-section active-view items-center justify-center bg-slate-900">
+        <h1 class="text-6xl font-bold text-yellow-400 mb-8 text-center drop-shadow-lg">El Precio Justo<br><span
+                class="text-3xl text-white">Edición Familiar</span></h1>
+        <div class="flex flex-col gap-6 w-full max-w-md px-6">
+            <button onclick="initHost()"
+                class="bg-blue-600 hover:bg-blue-500 text-white font-bold py-4 px-8 rounded-2xl shadow-lg transform transition active:scale-95 text-xl">
+                📺 Crear Partida (Tele)
+            </button>
+            <div id="join-manual-container" class="bg-slate-800 p-6 rounded-2xl shadow-lg border border-slate-700">
+                <h3 class="text-lg mb-4 text-center">O únete introduciendo un código:</h3>
+                <input type="text" id="manual-room-id" placeholder="Ej: ABCD"
+                    class="w-full bg-slate-700 text-white text-center text-2xl py-3 rounded-lg uppercase mb-4 focus:outline-none focus:ring-2 focus:ring-yellow-400">
+                <button onclick="checkManualJoin()"
+                    class="w-full bg-green-600 hover:bg-green-500 text-white font-bold py-3 rounded-xl transition active:scale-95 text-lg">
+                    📱 Entrar como Jugador
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- VISTA 2: LOBBY DEL PRESENTADOR -->
+    <div id="view-host-lobby" class="view-section items-center justify-center p-8">
+        <h1 class="text-5xl font-bold text-yellow-400 mb-8">Código de la Sala: <span id="host-room-code"
+                class="text-white"></span></h1>
+        <div class="flex gap-16 w-full max-w-5xl">
+            <div class="flex flex-col items-center bg-white p-4 rounded-3xl shadow-2xl">
+                <img id="qr-code-img" src="" alt="QR Code" class="w-80 h-80">
+                <p class="text-slate-800 font-bold mt-4 text-xl">Escanea para unirte</p>
+            </div>
+            <div class="flex-1 bg-slate-800 rounded-3xl p-8 border border-slate-700 flex flex-col">
+                <h2 class="text-3xl font-bold mb-6">Jugadores Conectados (<span id="lobby-player-count">0</span>)</h2>
+                <ul id="lobby-player-list" class="text-2xl space-y-4 flex-1 overflow-y-auto">
+                    <!-- Jugadores -->
+                </ul>
+                <button onclick="startHostGame()" id="btn-start-game"
+                    class="mt-8 bg-yellow-500 hover:bg-yellow-400 text-slate-900 font-bold py-4 px-8 rounded-2xl shadow-lg transition active:scale-95 text-2xl disabled:opacity-50"
+                    disabled>
+                    ¡Empezar Partida!
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- VISTA 3: JUEGO DEL PRESENTADOR (TV) -->
+    <div id="view-host-game" class="view-section flex-row p-6 gap-6">
+        <!-- Izquierda: Contenido principal -->
+        <div class="flex-1 flex flex-col">
+            <header
+                class="flex justify-between items-center bg-slate-800 p-6 rounded-2xl shadow-lg border border-slate-700 mb-6">
+                <h2 class="text-3xl font-bold text-yellow-400 flex flex-col">
+                    <span>Ronda <span id="host-round-num">1</span> / 15</span>
+                    <span id="host-category-text"
+                        class="text-lg text-slate-300 mt-1 font-semibold uppercase tracking-wider">Categoría</span>
+                </h2>
+                <div class="text-2xl font-semibold" id="host-status-text">Revelando productos...</div>
+            </header>
+
+            <!-- Productos -->
+            <div class="flex-1 grid grid-cols-3 gap-6" id="host-products-container">
+                <!-- Se rellena con JS -->
+            </div>
+
+            <!-- Zona inferior: Puja y Temporizador -->
+            <div
+                class="mt-6 bg-slate-800 p-8 rounded-2xl border border-slate-700 flex flex-col items-center relative overflow-hidden">
+                <div class="text-center z-10">
+                    <p class="text-2xl text-slate-300 mb-2">Puja Más Alta</p>
+                    <div class="text-7xl font-black text-green-400 mb-2" id="host-highest-bid">0 €</div>
+                    <p class="text-3xl font-bold text-white" id="host-highest-bidder">Nadie</p>
+                </div>
+                <!-- Barra de tiempo -->
+                <div class="absolute bottom-0 left-0 h-4 bg-slate-700 w-full">
+                    <div id="timer-bar" class="h-full bg-yellow-400 w-full"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Derecha: Leaderboard -->
+        <div class="w-96 bg-slate-800 rounded-2xl shadow-lg border border-slate-700 flex flex-col p-6">
+            <h3 class="text-2xl font-bold text-center text-yellow-400 mb-6 border-b border-slate-600 pb-4">Clasificación
+            </h3>
+            <div id="host-leaderboard" class="flex-1 overflow-y-auto space-y-4">
+                <!-- Se rellena con JS -->
+            </div>
+        </div>
+    </div>
+
+    <!-- VISTA 4: JUGADOR - UNIRSE -->
+    <div id="view-player-join" class="view-section items-center justify-center p-6 bg-slate-900">
+        <div class="w-full max-w-sm bg-slate-800 p-8 rounded-3xl shadow-2xl border border-slate-700">
+            <h2 class="text-3xl font-bold text-center text-yellow-400 mb-6">Sala: <span id="join-room-display"></span>
+            </h2>
+            <div class="mb-6">
+                <label class="block text-slate-300 text-lg mb-2">Tu Nombre:</label>
+                <input type="text" id="player-name-input"
+                    class="w-full bg-slate-700 text-white text-xl py-4 px-4 rounded-xl focus:outline-none focus:ring-2 focus:ring-yellow-400"
+                    maxlength="15">
+            </div>
+            <button onclick="joinGame()"
+                class="w-full bg-green-600 hover:bg-green-500 text-white font-bold py-4 rounded-xl transition active:scale-95 text-xl shadow-lg">
+                ¡Entrar al Juego!
+            </button>
+        </div>
+    </div>
+
+    <!-- VISTA 5: JUGADOR - JUEGO -->
+    <div id="view-player-game" class="view-section p-4 flex flex-col h-full bg-slate-900">
+        <!-- Status Bar -->
+        <div
+            class="bg-slate-800 rounded-2xl p-4 shadow border border-slate-700 flex justify-between items-center mb-4 shrink-0">
+            <div>
+                <p class="text-sm text-slate-400">Jugador</p>
+                <p class="text-xl font-bold" id="player-my-name">Nombre</p>
+            </div>
+            <div class="text-right">
+                <p class="text-sm text-slate-400">Mi Dinero</p>
+                <p class="text-2xl font-black text-green-400" id="player-my-balance">10000 €</p>
+            </div>
+        </div>
+
+        <!-- Box Items (Small) -->
+        <div class="bg-slate-800 rounded-2xl p-4 mb-4 border border-slate-700 shrink-0">
+            <p class="text-center text-yellow-400 font-bold mb-2">En la caja actual:</p>
+            <div class="flex gap-2 justify-center" id="player-box-items">
+                <!-- Se rellena -->
+            </div>
+        </div>
+
+        <!-- Área de Juego / Mensajes -->
+        <div
+            class="flex-1 flex flex-col items-center justify-center bg-slate-800 rounded-2xl p-6 border border-slate-700 relative">
+            <div id="player-status-message"
+                class="text-2xl text-center font-bold text-yellow-400 absolute inset-0 flex items-center justify-center p-6 bg-slate-800/90 rounded-2xl z-20 hidden backdrop-blur-sm">
+                Esperando al presentador...
+            </div>
+
+            <p class="text-slate-300 text-lg mb-2">Puja más alta actual:</p>
+            <div class="text-6xl font-black text-white mb-2" id="player-current-bid">0 €</div>
+            <p class="text-lg text-yellow-400 mb-8">Por: <span id="player-current-bidder">Nadie</span></p>
+
+            <input type="number" id="player-bid-input" placeholder="0"
+                class="w-full text-center bg-slate-700 text-white text-5xl py-4 rounded-2xl mb-6 font-black focus:outline-none focus:ring-4 focus:ring-green-400"
+                pattern="[0-9]*" inputmode="numeric">
+
+            <button onclick="placeBid()" id="btn-place-bid"
+                class="w-full bg-green-600 active:bg-green-700 text-white font-black py-6 rounded-2xl text-3xl shadow-[0_8px_0_rgb(22,101,52)] active:shadow-[0_0px_0_rgb(22,101,52)] active:translate-y-2 transition-all">
+                ¡APOSTAR!
+            </button>
+            <p id="player-error-msg" class="text-red-400 font-bold mt-4 opacity-0 transition-opacity">Error</p>
+        </div>
+    </div>
+
+    <!-- Firebase y Lógica -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+        import { getAuth, signInAnonymously, onAuthStateChanged, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import { getFirestore, doc, setDoc, getDoc, onSnapshot, updateDoc } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+        // CONFIGURACIÓN DE FIREBASE
+        let firebaseConfig = {
+            apiKey: "AIzaSyCqvG0LiYVzLgDuohb-xXsclhPV3tlqiAI",
+            authDomain: "trag-a3b71.firebaseapp.com",
+            projectId: "trag-a3b71",
+            storageBucket: "trag-a3b71.firebasestorage.app",
+            messagingSenderId: "110279970799",
+            appId: "1:110279970799:web:77c75b7602c4ae6788301a",
+            measurementId: "G-XEXNNHR6XG"
+        };
+        if (typeof __firebase_config !== 'undefined') {
+            try { firebaseConfig = JSON.parse(__firebase_config); } catch (e) { }
+        }
+
+        const app = initializeApp(firebaseConfig);
+        const auth = getAuth(app);
+        const db = getFirestore(app);
+        const appId = typeof __app_id !== 'undefined' ? __app_id : '1:110279970799:web:77c75b7602c4ae6788301a';
+
+        // VARIABLES GLOBALES
+        let user = null;
+        let isHost = false;
+        let roomId = null;
+        let roomRef = null;
+        let roomData = null;
+        let allBoxes = [];
+        let hostTimerInterval = null;
+        let unsubscribeRoom = null;
+        let lastLeaderboardHTML = "";
+        let lastStatus = ""; // Para SFX en jugador
+        let lastRevealedIndex = -1; // Para SFX en jugador
+
+        // ==========================================
+        // MOTOR DE EFECTOS DE SONIDO (Web Audio API)
+        // ==========================================
+        let audioCtx = null;
+        window.initAudio = () => {
+            if (!audioCtx) {
+                audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+            }
+            if (audioCtx.state === 'suspended') {
+                audioCtx.resume();
+            }
+        };
+
+        const sfx = {
+            playTone: (freq, type, duration, vol = 0.1) => {
+                if (!audioCtx) return;
+                let osc = audioCtx.createOscillator();
+                let gain = audioCtx.createGain();
+                osc.type = type;
+                osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+                gain.gain.setValueAtTime(vol, audioCtx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + duration);
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+                osc.start();
+                osc.stop(audioCtx.currentTime + duration);
+            },
+            click: () => sfx.playTone(600, 'sine', 0.1, 0.05),
+            bid: () => { sfx.playTone(800, 'square', 0.1, 0.05); setTimeout(() => sfx.playTone(1200, 'square', 0.15, 0.05), 100); },
+            reveal: () => { sfx.playTone(400, 'sine', 0.2, 0.1); setTimeout(() => sfx.playTone(800, 'sine', 0.3, 0.1), 150); },
+            tick: () => sfx.playTone(1000, 'square', 0.05, 0.02),
+            alarm: () => sfx.playTone(300, 'sawtooth', 0.2, 0.05),
+            sold: () => { sfx.playTone(200, 'square', 0.2, 0.1); setTimeout(() => sfx.playTone(100, 'sawtooth', 0.4, 0.15), 100); },
+            error: () => { sfx.playTone(200, 'sawtooth', 0.2, 0.1); setTimeout(() => sfx.playTone(150, 'sawtooth', 0.3, 0.1), 200); },
+            win: () => {
+                [440, 554, 659, 880, 1108].forEach((f, i) => setTimeout(() => sfx.playTone(f, 'sine', 0.4, 0.1), i * 150));
+            }
+        };
+
+        // AUTHENTICATION (RULE 3)
+        const initAuth = async () => {
+            if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+                await signInWithCustomToken(auth, __initial_auth_token);
+            } else {
+                await signInAnonymously(auth);
+            }
+        };
+
+        onAuthStateChanged(auth, (u) => {
+            user = u;
+            if (user) checkUrlForRoom();
+        });
+
+        // INIT RUTEO
+        function showView(id) {
+            document.querySelectorAll('.view-section').forEach(v => v.classList.remove('active-view'));
+            document.getElementById(id).classList.add('active-view');
+        }
+
+        function checkUrlForRoom() {
+            const urlParams = new URLSearchParams(window.location.search);
+            const r = urlParams.get('room');
+            if (r) {
+                roomId = r.toUpperCase();
+                document.getElementById('join-room-display').innerText = roomId;
+                showView('view-player-join');
+            } else {
+                showView('view-init');
+            }
+        }
+
+        // ==========================================
+        // UTILIDAD TTS MEJORADA (Promesas)
+        // ==========================================
+        function speakAsync(text, interrupt = true) {
+            return new Promise(resolve => {
+                if (!isHost || !text) return resolve();
+
+                if (interrupt) window.speechSynthesis.cancel();
+
+                let u = new SpeechSynthesisUtterance(text);
+                u.lang = 'es-ES';
+                let voices = window.speechSynthesis.getVoices();
+                let esVoice = voices.find(v => v.lang.startsWith('es'));
+                if (esVoice) u.voice = esVoice;
+
+                let resolved = false;
+                let backupTimeout = setTimeout(() => {
+                    if (!resolved) { resolved = true; resolve(); }
+                }, text.length * 100 + 3000);
+
+                u.onend = () => {
+                    clearTimeout(backupTimeout);
+                    if (!resolved) { resolved = true; resolve(); }
+                };
+
+                u.onerror = () => {
+                    clearTimeout(backupTimeout);
+                    if (!resolved) { resolved = true; resolve(); }
+                };
+
+                window.speechSynthesis.speak(u);
+            });
+        }
+
+        // ==========================================
+        // LÓGICA DEL HOST (PRESENTADOR TV)
+        // ==========================================
+        window.initHost = async () => {
+            if (!user) return;
+            initAudio(); sfx.click();
+            isHost = true;
+            roomId = Math.random().toString(36).substring(2, 6).toUpperCase();
+            roomRef = doc(db, 'artifacts', appId, 'public', 'data', 'rooms', roomId);
+
+            await prepareBoxes();
+
+            await setDoc(roomRef, {
+                status: 'lobby',
+                round: 0,
+                boxes: JSON.stringify(allBoxes),
+                players: {},
+                currentBid: 0,
+                highestBidder: null,
+                timerEnds: 0,
+                revealedIndex: -1
+            });
+
+            document.getElementById('host-room-code').innerText = roomId;
+            const joinUrl = window.location.origin + window.location.pathname + "?room=" + roomId;
+            document.getElementById('qr-code-img').src = `https://api.qrserver.com/v1/create-qr-code/?size=300x300&data=${encodeURIComponent(joinUrl)}`;
+
+            showView('view-host-lobby');
+
+            unsubscribeRoom = onSnapshot(roomRef, (docSnap) => {
+                if (docSnap.exists()) {
+                    roomData = docSnap.data();
+                    if (roomData.boxes && typeof roomData.boxes === 'string') {
+                        roomData.boxes = JSON.parse(roomData.boxes);
+                    }
+                    updateHostLobby();
+                    updateHostGameUI();
+                }
+            }, (error) => { console.error("Error onSnapshot:", error); });
+        };
+
+        async function prepareBoxes() {
+            try {
+                const res = await fetch('https://logise1.github.io/static/products.json');
+                const data = await res.json();
+
+                // Agrupar por categorías
+                let categories = {};
+                data.products.forEach(p => {
+                    if (typeof p.price === 'number' && p.price > 10 && p.price <= 1200) {
+                        let cat = p.category || 'Varios';
+                        if (!categories[cat]) categories[cat] = [];
+                        categories[cat].push(p);
+                    }
+                });
+
+                // Quedarnos solo con las categorías que tengan al menos 3 productos
+                let validCats = Object.keys(categories).filter(c => categories[c].length >= 3);
+
+                allBoxes = [];
+                for (let i = 0; i < 15; i++) {
+                    let cat = validCats[Math.floor(Math.random() * validCats.length)];
+                    let prods = [...categories[cat]].sort(() => 0.5 - Math.random());
+
+                    let box = [];
+                    let sum = 0;
+                    for (let j = 0; j < 3; j++) {
+                        let p = prods.pop() || categories[validCats[0]][j]; // fallback por seguridad
+
+                        // Control de máximo
+                        if (sum + p.price > 3000) {
+                            let altIdx = prods.findIndex(x => sum + x.price <= 3000);
+                            if (altIdx !== -1) p = prods.splice(altIdx, 1)[0];
+                        }
+                        sum += p.price;
+                        box.push({ title: p.title, price: p.price, image: p.image, isMystery: false });
+                    }
+
+                    // A partir de la ronda 6, misterioso
+                    if (i >= 5) {
+                        let maxIdx = 0;
+                        for (let j = 1; j < 3; j++) {
+                            if (box[j].price > box[maxIdx].price) maxIdx = j;
+                        }
+                        box[maxIdx].isMystery = true;
+                    }
+                    allBoxes.push({ category: cat, items: box });
+                }
+            } catch (e) {
+                console.error("Error cargando productos:", e);
+                // Fallback de 15 rondas si falla el fetch
+                for (let i = 0; i < 15; i++) {
+                    allBoxes.push({
+                        category: "Emergencia",
+                        items: [
+                            { title: "Reloj Clásico", price: 200, image: "https://via.placeholder.com/300?text=Reloj", isMystery: false },
+                            { title: "Auriculares Pro", price: 150, image: "https://via.placeholder.com/300?text=Audio", isMystery: false },
+                            { title: "Móvil Plus", price: 800, image: "https://via.placeholder.com/300?text=Movil", isMystery: i >= 5 }
+                        ]
+                    });
+                }
+            }
+        }
+
+        function updateHostLobby() {
+            if (roomData.status !== 'lobby') return;
+            const pList = document.getElementById('lobby-player-list');
+            pList.innerHTML = '';
+            let count = 0;
+            for (let uid in roomData.players) {
+                count++;
+                let li = document.createElement('li');
+                li.className = "flex items-center gap-3";
+                li.innerHTML = `<span class="w-4 h-4 bg-green-400 rounded-full animate-pulse"></span> ${roomData.players[uid].name}`;
+                pList.appendChild(li);
+            }
+            document.getElementById('lobby-player-count').innerText = count;
+            document.getElementById('btn-start-game').disabled = count === 0;
+        }
+
+        window.startHostGame = async () => {
+            initAudio(); sfx.click();
+            window.speechSynthesis.speak(new SpeechSynthesisUtterance(''));
+            showView('view-host-game');
+            startRound(0);
+        };
+
+        async function startRound(roundIdx) {
+            // Aumentado a 15 rondas
+            if (roundIdx >= 15) {
+                sfx.win();
+                await updateDoc(roomRef, { status: 'finished' });
+                await speakAsync("¡El juego ha terminado! Vamos a ver la clasificación final.", true);
+                return;
+            }
+
+            await updateDoc(roomRef, {
+                status: 'reveal_items',
+                round: roundIdx,
+                currentBid: 0,
+                highestBidder: null,
+                revealedIndex: -1,
+                timerEnds: 0
+            });
+
+            let currentBoxData = allBoxes[roundIdx];
+            let boxItems = currentBoxData.items;
+            let categoryName = currentBoxData.category;
+
+            await speakAsync(`¡Ronda ${roundIdx + 1}! La categoría de hoy es... ¡${categoryName}!`, true);
+            await new Promise(r => setTimeout(r, 800));
+
+            // Revelar poco a poco con sonido
+            for (let i = 0; i < 3; i++) {
+                await updateDoc(roomRef, { revealedIndex: i });
+                sfx.reveal();
+                let p = boxItems[i];
+                let textToSpeak = p.isMystery ? "Un objeto misterioso de gran valor." : p.title.split('|')[0].substring(0, 50);
+                await speakAsync(textToSpeak, true);
+                await new Promise(r => setTimeout(r, 800)); // Pausa dramática
+            }
+
+            await speakAsync("¡Abran los móviles y prepárense para apostar!", true);
+            await new Promise(r => setTimeout(r, 1000));
+
+            startBettingPhase();
+        }
+
+        async function startBettingPhase() {
+            sfx.playTone(600, 'sine', 0.5, 0.2); // Campana de inicio
+            await speakAsync("¡Empieza la puja! Tienen 20 segundos.", true);
+            await updateDoc(roomRef, {
+                status: 'betting',
+                timerEnds: Date.now() + 20000
+            });
+
+            if (hostTimerInterval) clearInterval(hostTimerInterval);
+            hostTimerInterval = setInterval(hostLoop, 500);
+        }
+
+        let lastBidSpoken = 0;
+        let lastSecLeft = -1;
+
+        async function hostLoop() {
+            if (!roomData || roomData.status !== 'betting') return;
+
+            if (roomData.currentBid > lastBidSpoken && roomData.highestBidder) {
+                lastBidSpoken = roomData.currentBid;
+                let pname = roomData.players[roomData.highestBidder].name;
+                speakAsync(`¡${pname} ofrece ${lastBidSpoken}!`, true);
+            }
+
+            let timeLeft = roomData.timerEnds - Date.now();
+            let percent = Math.max(0, (timeLeft / 20000) * 100);
+            document.getElementById('timer-bar').style.width = percent + '%';
+
+            let secLeft = Math.floor(timeLeft / 1000);
+            if (secLeft !== lastSecLeft && timeLeft > 0) {
+                lastSecLeft = secLeft;
+                if (secLeft <= 5) sfx.alarm();
+                else sfx.tick();
+            }
+
+            if (percent < 25) document.getElementById('timer-bar').classList.replace('bg-yellow-400', 'bg-red-500');
+            else document.getElementById('timer-bar').classList.replace('bg-red-500', 'bg-yellow-400');
+
+            if (timeLeft <= 0) {
+                clearInterval(hostTimerInterval);
+                resolveBetting();
+            }
+        }
+
+        async function resolveBetting() {
+            sfx.sold(); // Sonido de martillo
+            let winUid = roomData.highestBidder;
+            let winBid = roomData.currentBid;
+
+            if (!winUid) {
+                await speakAsync("El tiempo se ha agotado. Nadie se lleva la caja.", true);
+                await updateDoc(roomRef, { status: 'sold' });
+                setTimeout(() => startRound(roomData.round + 1), 5000);
+                return;
+            }
+
+            let winnerName = roomData.players[winUid].name;
+            await speakAsync(`A la de una... A la de dos... ¡Vendido a ${winnerName} por ${winBid} euros!`, true);
+
+            // Descontar dinero apostado
+            let newBalance = roomData.players[winUid].balance - winBid;
+            await updateDoc(roomRef, {
+                status: 'sold',
+                [`players.${winUid}.balance`]: newBalance
+            });
+
+            await new Promise(r => setTimeout(r, 2000));
+            revealValuesPhase(winUid);
+        }
+
+        async function revealValuesPhase(winUid) {
+            await updateDoc(roomRef, { status: 'reveal_values', revealedIndex: -1 });
+            let boxItems = roomData.boxes[roomData.round].items;
+
+            for (let i = 0; i < 3; i++) {
+                await new Promise(r => setTimeout(r, 1000));
+                await updateDoc(roomRef, { revealedIndex: i });
+                sfx.reveal();
+                let p = boxItems[i];
+                if (p.isMystery) {
+                    await speakAsync(`El objeto misterioso era... ¡${p.title.split('|')[0].substring(0, 30)}! Con un valor de ${p.price} euros.`, true);
+                } else {
+                    await speakAsync(`El artículo ${i + 1} cuesta ${p.price} euros.`, true);
+                }
+            }
+
+            // Sumar valor total
+            let totalValue = Number(boxItems.reduce((acc, p) => acc + p.price, 0).toFixed(2));
+            let newBalance = Number((roomData.players[winUid].balance + totalValue).toFixed(2));
+
+            sfx.win(); // Sonido de éxito al sumar el dinero
+            await updateDoc(roomRef, { [`players.${winUid}.balance`]: newBalance });
+            await speakAsync(`¡El valor total de la caja es ${totalValue} euros! Que se suman a tu marcador.`, true);
+
+            await new Promise(r => setTimeout(r, 4000));
+            startRound(roomData.round + 1);
+        }
+
+        function updateHostGameUI() {
+            if (roomData.status === 'lobby') return;
+
+            document.getElementById('host-round-num').innerText = roomData.round + 1;
+
+            let currentBoxData = roomData.boxes[roomData.round];
+            if (currentBoxData) {
+                document.getElementById('host-category-text').innerText = currentBoxData.category;
+            }
+
+            // Status text
+            const stMap = {
+                'reveal_items': '¡Atentos a los productos!',
+                'betting': '¡Pujad en vuestros móviles!',
+                'sold': '¡Adjudicado!',
+                'reveal_values': 'Revelando precios reales...',
+                'finished': '¡Partida Terminada!'
+            };
+            document.getElementById('host-status-text').innerText = stMap[roomData.status] || '';
+
+            // Bid info
+            document.getElementById('host-highest-bid').innerText = roomData.currentBid + ' €';
+            if (roomData.highestBidder) {
+                document.getElementById('host-highest-bidder').innerText = roomData.players[roomData.highestBidder].name;
+            } else {
+                document.getElementById('host-highest-bidder').innerText = 'Nadie';
+            }
+
+            // Products rendering
+            const ctn = document.getElementById('host-products-container');
+            ctn.innerHTML = '';
+
+            if (currentBoxData && currentBoxData.items) {
+                currentBoxData.items.forEach((p, idx) => {
+                    let isRevealPhase = roomData.status === 'reveal_items';
+                    let isRevValsPhase = roomData.status === 'reveal_values';
+
+                    if (isRevealPhase && idx > roomData.revealedIndex) {
+                        ctn.innerHTML += `
+                            <div class="bg-slate-800 p-4 rounded-2xl flex flex-col items-center justify-center border-2 border-dashed border-slate-600 transition-all duration-500 h-full min-h-[250px] opacity-60">
+                                <span class="text-6xl text-slate-600">?</span>
+                            </div>`;
+                        return;
+                    }
+
+                    let popClass = (isRevealPhase && idx === roomData.revealedIndex) ? 'animate-popIn' : '';
+
+                    let isRev = isRevValsPhase && roomData.revealedIndex >= idx;
+                    let showPrice = isRev ? `<p class="text-3xl font-black text-green-400 mt-4">${p.price} €</p>` : `<p class="text-3xl font-black text-slate-500 mt-4">??? €</p>`;
+                    let showTitle = (p.isMystery && !isRev) ? "???" : p.title.split('|')[0].substring(0, 60) + "...";
+
+                    let imgHTML = '';
+                    if (p.isMystery && !isRev) {
+                        imgHTML = `
+                        <div class="mystery-wrapper shadow-lg">
+                            <img src="${p.image}" class="mystery-normal" onerror="this.src='https://via.placeholder.com/300'">
+                            <img src="${p.image}" class="mystery-mask" onerror="this.src='https://via.placeholder.com/300'">
+                            <div class="mystery-overlay drop-shadow-xl">?</div>
+                        </div>`;
+                    } else {
+                        imgHTML = `<img src="${p.image}" class="product-image shadow-md" onerror="this.src='https://via.placeholder.com/300'">`;
+                    }
+
+                    ctn.innerHTML += `
+                        <div class="bg-slate-700 p-4 rounded-2xl flex flex-col items-center border ${isRev ? 'border-green-400 shadow-[0_0_15px_rgba(74,222,128,0.5)]' : 'border-slate-600'} transition-all duration-500 ${popClass}">
+                            ${imgHTML}
+                            <h3 class="text-lg font-bold text-center mt-4 h-14 overflow-hidden">${showTitle}</h3>
+                            ${showPrice}
+                        </div>
+                    `;
+                });
+            }
+
+            // Leaderboard
+            const lb = document.getElementById('host-leaderboard');
+            let arr = Object.keys(roomData.players).map(uid => roomData.players[uid]);
+            arr.sort((a, b) => b.balance - a.balance);
+
+            let newLbHTML = '';
+            arr.forEach((p, i) => {
+                let isWinner = roomData.status === 'finished' && i === 0;
+                newLbHTML += `
+                    <div class="lb-item bg-slate-700 p-3 rounded-xl flex flex-col justify-center min-h-[60px] ${isWinner ? 'border-2 border-yellow-400 bg-yellow-900/50 scale-105' : ''}" style="animation-delay: ${i * 0.15}s">
+                        <div class="flex justify-between items-center">
+                            <span class="font-bold text-lg">${i + 1}. ${p.name}</span>
+                            <span class="text-green-400 font-black text-xl">${p.balance} €</span>
+                        </div>
+                    </div>
+                `;
+            });
+
+            if (lastLeaderboardHTML !== newLbHTML) {
+                lb.innerHTML = newLbHTML;
+                lastLeaderboardHTML = newLbHTML;
+            }
+        }
+
+        // ==========================================
+        // LÓGICA DEL JUGADOR (MÓVIL)
+        // ==========================================
+        window.checkManualJoin = () => {
+            initAudio(); sfx.click();
+            let code = document.getElementById('manual-room-id').value.trim().toUpperCase();
+            if (code.length === 4) {
+                window.location.href = window.location.pathname + "?room=" + code;
+            }
+        };
+
+        window.joinGame = async () => {
+            initAudio(); sfx.click();
+            if (!user) return;
+            const name = document.getElementById('player-name-input').value.trim();
+            if (!name) { alert("Pon un nombre"); return; }
+
+            try { await document.documentElement.requestFullscreen(); } catch (e) { }
+            try { await navigator.wakeLock.request('screen'); } catch (e) { }
+            history.pushState(null, null, location.href);
+            window.onpopstate = function () { history.go(1); };
+
+            roomRef = doc(db, 'artifacts', appId, 'public', 'data', 'rooms', roomId);
+            let docSnap = await getDoc(roomRef);
+            if (!docSnap.exists()) {
+                alert("La sala no existe");
+                return;
+            }
+
+            await updateDoc(roomRef, {
+                [`players.${user.uid}`]: { name: name, balance: 10000 }
+            });
+
+            document.getElementById('player-my-name').innerText = name;
+            showView('view-player-game');
+
+            unsubscribeRoom = onSnapshot(roomRef, (snap) => {
+                if (snap.exists()) {
+                    roomData = snap.data();
+                    if (roomData.boxes && typeof roomData.boxes === 'string') {
+                        roomData.boxes = JSON.parse(roomData.boxes);
+                    }
+                    updatePlayerUI();
+                }
+            }, (err) => console.error(err));
+        };
+
+        function updatePlayerUI() {
+            if (!roomData || !roomData.players[user.uid]) return;
+
+            // SFX para cambios de estado en el móvil
+            if (lastStatus !== roomData.status) {
+                if (roomData.status === 'betting') sfx.click();
+                if (roomData.status === 'sold') sfx.sold();
+                if (roomData.status === 'finished') sfx.win();
+                lastStatus = roomData.status;
+            }
+            if (roomData.status === 'reveal_items' && lastRevealedIndex !== roomData.revealedIndex) {
+                if (roomData.revealedIndex >= 0) sfx.reveal();
+                lastRevealedIndex = roomData.revealedIndex;
+            }
+
+            let myData = roomData.players[user.uid];
+            document.getElementById('player-my-balance').innerText = myData.balance + ' €';
+
+            const statusMsg = document.getElementById('player-status-message');
+            const bidBtn = document.getElementById('btn-place-bid');
+            const input = document.getElementById('player-bid-input');
+
+            document.getElementById('player-current-bid').innerText = roomData.currentBid + ' €';
+            if (roomData.highestBidder) {
+                let hname = roomData.players[roomData.highestBidder].name;
+                document.getElementById('player-current-bidder').innerText = hname + (roomData.highestBidder === user.uid ? " (TÚ)" : "");
+                if (roomData.highestBidder === user.uid) {
+                    document.getElementById('player-current-bidder').classList.replace('text-yellow-400', 'text-green-400');
+                } else {
+                    document.getElementById('player-current-bidder').classList.replace('text-green-400', 'text-yellow-400');
+                }
+            } else {
+                document.getElementById('player-current-bidder').innerText = 'Nadie';
+            }
+
+            // Render mini box secuencial
+            const boxCnt = document.getElementById('player-box-items');
+            boxCnt.innerHTML = '';
+
+            let currentBoxData = roomData.boxes[roomData.round];
+            if (currentBoxData && currentBoxData.items) {
+                currentBoxData.items.forEach((p, idx) => {
+                    let imgHtml = '';
+                    if (roomData.status === 'reveal_items' && idx > roomData.revealedIndex) {
+                        imgHtml = `<div class="w-16 h-16 rounded border-2 border-slate-600 border-dashed opacity-50 flex items-center justify-center font-bold text-slate-500">?</div>`;
+                    } else if (p.isMystery) {
+                        imgHtml = `<div class="w-16 h-16 rounded overflow-hidden relative border border-slate-600">
+                            <img src="${p.image}" class="absolute inset-0 w-full h-full object-contain" style="filter: contrast(1000%) grayscale(100%);">
+                            <span class="absolute inset-0 flex items-center justify-center text-white font-bold text-2xl drop-shadow-md">?</span>
+                         </div>`;
+                    } else {
+                        imgHtml = `<img src="${p.image}" class="w-16 h-16 rounded object-contain bg-white border border-slate-600 animate-popIn">`;
+                    }
+                    boxCnt.innerHTML += imgHtml;
+                });
+            }
+
+            if (roomData.status === 'betting') {
+                statusMsg.classList.add('hidden');
+                bidBtn.disabled = false;
+                bidBtn.classList.replace('opacity-50', 'opacity-100');
+            } else {
+                statusMsg.classList.remove('hidden');
+                bidBtn.disabled = true;
+                bidBtn.classList.replace('opacity-100', 'opacity-50');
+
+                const msgs = {
+                    'lobby': 'Esperando a que empiece...',
+                    'reveal_items': '¡Mira a la tele! Descubriendo caja...',
+                    'sold': '¡Adjudicado!',
+                    'reveal_values': 'Descubriendo los precios reales...',
+                    'finished': 'Partida Finalizada. ¡Mira el ranking!'
+                };
+                statusMsg.innerText = msgs[roomData.status] || '...';
+            }
+        }
+
+        window.placeBid = async () => {
+            initAudio();
+            if (!roomData || roomData.status !== 'betting') return;
+            const input = document.getElementById('player-bid-input');
+            const val = parseInt(input.value);
+            const errMsg = document.getElementById('player-error-msg');
+
+            const showError = (msg) => {
+                sfx.error(); // Sonido de error
+                errMsg.innerText = msg;
+                errMsg.classList.remove('opacity-0');
+                setTimeout(() => errMsg.classList.add('opacity-0'), 2000);
+            };
+
+            if (isNaN(val) || val <= roomData.currentBid) {
+                showError("¡Debes pujar más de " + roomData.currentBid + "€!");
+                return;
+            }
+            if (val > roomData.players[user.uid].balance) {
+                showError("¡No tienes suficiente dinero!");
+                return;
+            }
+
+            sfx.bid(); // Sonido de apuesta con éxito
+            await updateDoc(roomRef, {
+                currentBid: val,
+                highestBidder: user.uid,
+                timerEnds: Date.now() + 20000
+            });
+            input.value = '';
+        };
+
+        // Arrancar
+        initAuth();
+
+    </script>
+</body>
+
+</html>
