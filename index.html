@@ -469,6 +469,80 @@
 
         .leader-me { outline: 2px solid var(--gold); }
 
+        #host-products-container {
+            display: grid;
+            gap: 1rem;
+            flex: 1;
+            grid-template-columns: repeat(var(--cols, 3), minmax(0, 1fr));
+        }
+
+        #host-products-container[data-cols="4"] .card-product,
+        #host-products-container[data-cols="5"] .card-product {
+            padding: 0.7rem;
+        }
+
+        #host-products-container[data-cols="4"] .card-product h3,
+        #host-products-container[data-cols="5"] .card-product h3 {
+            font-size: 0.85rem;
+            height: 2.5rem;
+        }
+
+        #host-products-container[data-cols="4"] .mystery-crate .q,
+        #host-products-container[data-cols="5"] .mystery-crate .q {
+            font-size: clamp(2.8rem, 5vw, 4.6rem);
+        }
+
+        .event-pill {
+            display: none;
+            margin-top: 8px;
+            padding: 4px 12px;
+            border-radius: 999px;
+            font-size: 0.72rem;
+            font-weight: 800;
+            letter-spacing: 0.16em;
+            text-transform: uppercase;
+            background: linear-gradient(90deg, #ff2d6a, #ffb703);
+            color: #1a0a08;
+            box-shadow: 0 0 18px rgba(255, 45, 106, 0.45);
+            animation: pulse 1.2s ease infinite;
+            width: fit-content;
+        }
+
+        .event-pill.show { display: inline-flex; align-items: center; gap: 6px; }
+
+        .event-title {
+            font-family: 'Bebas Neue', sans-serif;
+            font-size: clamp(3.4rem, 10vw, 7.2rem);
+            letter-spacing: 0.06em;
+            text-align: center;
+            line-height: 0.9;
+        }
+
+        .host-game-event #host-products-container {
+            box-shadow: 0 0 40px rgba(255, 210, 77, 0.12);
+        }
+
+        #player-box-items {
+            flex-wrap: wrap;
+        }
+
+        #player-event-banner {
+            display: none;
+            width: 100%;
+            text-align: center;
+            font-weight: 800;
+            font-size: 0.82rem;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            color: #1a0a08;
+            background: linear-gradient(90deg, #ffd24d, #ff2d6a);
+            border-radius: 0.7rem;
+            padding: 6px 8px;
+            margin-bottom: 8px;
+        }
+
+        #player-event-banner.show { display: block; }
+
         @media (max-width: 900px) {
             #view-host-game.active-view { flex-direction: column; overflow-y: auto; height: auto; min-height: 100dvh; }
         }
@@ -490,7 +564,7 @@
             <p class="text-cyan-300 tracking-[0.4em] uppercase text-xs mb-3 font-bold">En directo desde el salón</p>
             <h1 class="font-display gold-text text-7xl leading-none mb-2">El Precio Justo</h1>
             <p class="text-2xl font-extrabold mb-6">Edición Familiar</p>
-            <p class="text-slate-300 mb-8">La tele enseña los productos. El móvil puja. El que más se acerque... se lleva la caja.</p>
+            <p class="text-slate-300 mb-8">La tele enseña los productos. El móvil puja. Las cajas se ponen más caras... y de vez en cuando estalla un evento.</p>
             <div class="flex flex-col gap-5">
                 <button onclick="initHost()" class="btn-show btn-gold rounded-2xl py-5 text-2xl">
                     📺 Crear partida en la tele
@@ -506,7 +580,7 @@
             </div>
         </div>
         <div class="ticker absolute bottom-0 left-0 right-0">
-            <span>PUJA &nbsp;•&nbsp; ADIVINA EL PRECIO &nbsp;•&nbsp; CAJAS MISTERIOSAS &nbsp;•&nbsp; NO SE VE NADA &nbsp;•&nbsp; GANA EL MÁS ASTUTO &nbsp;•&nbsp; EDICIÓN FAMILIAR &nbsp;•&nbsp;</span>
+            <span>PUJA &nbsp;•&nbsp; CAJAS CADA VEZ MÁS CARAS &nbsp;•&nbsp; CAJA EVENTO &nbsp;•&nbsp; 4 ARTÍCULOS DE TODO &nbsp;•&nbsp; SUPERPACK &nbsp;•&nbsp; RELÁMPAGO &nbsp;•&nbsp; JACKPOT &nbsp;•&nbsp;</span>
         </div>
     </div>
 
@@ -542,6 +616,7 @@
                     <p class="uppercase tracking-[0.25em] text-xs text-yellow-300 font-bold">En juego</p>
                     <h2 class="font-display text-4xl gold-text leading-none">Ronda <span id="host-round-num">1</span> / 15</h2>
                     <p id="host-category-text" class="text-lg text-slate-200 font-semibold uppercase tracking-wider mt-1">Categoría</p>
+                    <span id="host-event-pill" class="event-pill">Evento</span>
                 </div>
                 <div class="text-right">
                     <div id="host-status-text" class="text-xl font-bold text-cyan-300">Preparando caja...</div>
@@ -549,7 +624,7 @@
                 </div>
             </header>
 
-            <div class="flex-1 grid grid-cols-3 gap-4" id="host-products-container"></div>
+            <div class="flex-1" id="host-products-container"></div>
 
             <div class="mt-5 glass p-6 rounded-3xl flex flex-col items-center relative overflow-hidden">
                 <p class="uppercase tracking-[0.3em] text-xs text-slate-400 mb-1">Puja más alta</p>
@@ -564,6 +639,12 @@
         <div class="w-full lg:w-80 glass rounded-3xl flex flex-col p-5">
             <h3 class="font-display text-3xl text-center gold-text mb-4">Clasificación</h3>
             <div id="host-leaderboard" class="flex-1 overflow-y-auto space-y-3"></div>
+        </div>
+
+        <div id="event-overlay" class="overlay-fx">
+            <p id="event-kicker" class="uppercase tracking-[0.45em] text-pink-400 font-black mb-3">Ronda especial</p>
+            <h2 id="event-title" class="event-title gold-text">Caja Evento</h2>
+            <p id="event-desc" class="mt-5 text-2xl font-bold text-center px-8 text-slate-100 max-w-3xl"></p>
         </div>
 
         <div id="sold-overlay" class="overlay-fx">
@@ -616,6 +697,7 @@
                 <p class="text-yellow-300 font-extrabold text-sm" id="player-box-label">En la caja</p>
                 <span id="player-cat-badge" class="text-[10px] uppercase tracking-wider bg-white/10 px-2 py-1 rounded-full">—</span>
             </div>
+            <div id="player-event-banner"></div>
             <div class="flex gap-2 justify-center" id="player-box-items"></div>
         </div>
 
@@ -683,6 +765,82 @@
         const ANTI_SNIPE_MS = 8000;
         const PALETTE = ['#ff6b6b', '#ffd93d', '#6bcb77', '#4d96ff', '#c77dff', '#ff9f1c', '#2de2e6', '#f72585'];
 
+        const EVENT_DEFS = {
+            evento: {
+                id: 'evento',
+                label: 'Caja Evento',
+                emoji: '🎰',
+                desc: '4 artículos aleatorios de TODO el catálogo. Cualquier categoría.',
+                speak: '¡Caja evento! Cuatro artículos sacados de cualquier rincón del catálogo. Mezcla total.',
+                count: 4,
+                mixAll: true,
+                betSeconds: 28,
+                antiSnipeMs: 8000,
+                multiplier: 1
+            },
+            superpack: {
+                id: 'superpack',
+                label: 'Superpack',
+                emoji: '📦',
+                desc: 'Cinco artículos en la misma caja. Más cosas, más valor.',
+                speak: '¡Superpack! Cinco artículos. La caja viene a tope.',
+                count: 5,
+                mixAll: false,
+                betSeconds: 30,
+                antiSnipeMs: 8000,
+                multiplier: 1
+            },
+            relampago: {
+                id: 'relampago',
+                label: 'Relámpago',
+                emoji: '⚡',
+                desc: 'Solo 12 segundos para pujar. Quien duerma, pierde.',
+                speak: '¡Ronda relámpago! Doce segundos. El que no puje, se queda fuera.',
+                count: 3,
+                mixAll: false,
+                betSeconds: 12,
+                antiSnipeMs: 4000,
+                multiplier: 1
+            },
+            todo_misterio: {
+                id: 'todo_misterio',
+                label: 'Todo Misterio',
+                emoji: '❓',
+                desc: 'Ningún artículo se ve. Todo es una caja cerrada.',
+                speak: '¡Todo misterio! No vais a ver ni un producto. Pujad a ciegas.',
+                count: 3,
+                mixAll: false,
+                allMystery: true,
+                betSeconds: 25,
+                antiSnipeMs: 8000,
+                multiplier: 1
+            },
+            duplicador: {
+                id: 'duplicador',
+                label: 'Caja x2',
+                emoji: '💥',
+                desc: 'El valor de la caja se duplica al llevártela.',
+                speak: '¡Caja duplicadora! Lo que valga se multiplica por dos.',
+                count: 3,
+                mixAll: false,
+                betSeconds: 26,
+                antiSnipeMs: 8000,
+                multiplier: 2
+            },
+            jackpot: {
+                id: 'jackpot',
+                label: 'Jackpot Final',
+                emoji: '🏆',
+                desc: '4 tesoros mezclados de todo el catálogo. La caja más gorda.',
+                speak: '¡Jackpot final! Cuatro tesoros aleatorios de cualquier categoría. La caja más gorda de la noche.',
+                count: 4,
+                mixAll: true,
+                betSeconds: 32,
+                antiSnipeMs: 8000,
+                multiplier: 1.5
+            }
+        };
+
         let user = null;
         let isHost = false;
         let roomId = null;
@@ -725,6 +883,86 @@
         function money(n) {
             const v = Number(n || 0);
             return (Number.isInteger(v) ? v : v.toFixed(2)) + ' €';
+        }
+
+        function shuffle(arr) {
+            const a = [...arr];
+            for (let i = a.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [a[i], a[j]] = [a[j], a[i]];
+            }
+            return a;
+        }
+
+        function valueBand(roundIdx) {
+            const t = roundIdx / Math.max(1, TOTAL_ROUNDS - 1);
+            const e = t * t * 0.5 + t * 0.5;
+            return {
+                minP: Math.round(12 + e * 170),
+                maxP: Math.round(65 + e * 735),
+                maxSum: Math.round(160 + e * 2400)
+            };
+        }
+
+        function currentBox() {
+            return roomData?.boxes?.[roomData.round] || allBoxes[roomData?.round] || null;
+        }
+
+        function currentBetSeconds() {
+            return Number(currentBox()?.betSeconds) || BET_SECONDS;
+        }
+
+        function pickProducts(pool, count, band, used) {
+            const idOf = (p) => p.asin || p.title;
+            const inBand = pool.filter(p => !used.has(idOf(p)) && p.price >= band.minP && p.price <= band.maxP);
+            const unused = pool.filter(p => !used.has(idOf(p)));
+            const ordered = shuffle(inBand.length >= count ? inBand : (unused.length ? unused : pool));
+            const out = [];
+            let sum = 0;
+            for (const p of ordered) {
+                if (out.length >= count) break;
+                if (out.length && sum + p.price > band.maxSum * 1.3) continue;
+                out.push(p);
+                sum += p.price;
+                used.add(idOf(p));
+            }
+            if (out.length < count) {
+                for (const p of shuffle(pool)) {
+                    if (out.length >= count) break;
+                    if (out.some(x => idOf(x) === idOf(p))) continue;
+                    out.push(p);
+                    used.add(idOf(p));
+                }
+            }
+            return out;
+        }
+
+        function toBoxItem(p, isMystery = false) {
+            return {
+                title: prettyTitle(p.title),
+                price: p.price,
+                image: p.image || '',
+                isMystery
+            };
+        }
+
+        function markMysteries(items, count) {
+            const n = Math.min(count, items.length);
+            [...items.keys()]
+                .sort((a, b) => items[b].price - items[a].price)
+                .slice(0, n)
+                .forEach(idx => { items[idx].isMystery = true; });
+        }
+
+        function planRoundEvents() {
+            const plan = Array(TOTAL_ROUNDS).fill(null);
+            plan[2] = 'evento';
+            plan[8] = 'evento';
+            plan[TOTAL_ROUNDS - 1] = 'jackpot';
+            const extras = shuffle(['superpack', 'relampago', 'todo_misterio', 'duplicador']);
+            plan[5] = extras[0];
+            plan[11] = extras[1] === extras[0] ? extras[2] : extras[1];
+            return plan;
         }
 
         // ==========================================
@@ -803,7 +1041,8 @@
             alarm: () => sfx.playTone(300, 'sawtooth', 0.2, 0.05),
             sold: () => { sfx.playTone(200, 'square', 0.2, 0.1); setTimeout(() => sfx.playTone(100, 'sawtooth', 0.4, 0.15), 100); },
             error: () => { sfx.playTone(200, 'sawtooth', 0.2, 0.1); setTimeout(() => sfx.playTone(150, 'sawtooth', 0.3, 0.1), 180); },
-            win: () => { [440, 554, 659, 880, 1108].forEach((f, i) => setTimeout(() => sfx.playTone(f, 'sine', 0.4, 0.1), i * 140)); }
+            win: () => { [440, 554, 659, 880, 1108].forEach((f, i) => setTimeout(() => sfx.playTone(f, 'sine', 0.4, 0.1), i * 140)); },
+            event: () => { [523, 659, 784, 1046].forEach((f, i) => setTimeout(() => sfx.playTone(f, 'triangle', 0.28, 0.12), i * 110)); }
         };
 
         const initAuth = async () => {
@@ -918,56 +1157,83 @@
         async function prepareBoxes() {
             try {
                 const products = await loadProducts();
+                const catalog = products.filter(p =>
+                    typeof p.price === 'number' && p.price >= 8 && p.price <= 1200 && p.image && p.title
+                );
                 const categories = {};
-                products.forEach(p => {
-                    if (typeof p.price !== 'number' || p.price < 12 || p.price > 1200) return;
-                    if (!p.image || !p.title) return;
+                catalog.forEach(p => {
                     const cat = p.category || 'Varios';
                     if (!categories[cat]) categories[cat] = [];
                     categories[cat].push(p);
                 });
-
                 const validCats = Object.keys(categories).filter(c => categories[c].length >= 3);
+                const used = new Set();
+                const events = planRoundEvents();
                 allBoxes = [];
 
                 for (let i = 0; i < TOTAL_ROUNDS; i++) {
-                    const cat = validCats[Math.floor(Math.random() * validCats.length)];
-                    const prods = [...categories[cat]].sort(() => 0.5 - Math.random());
-                    const box = [];
-                    let sum = 0;
-                    for (let j = 0; j < 3; j++) {
-                        let p = prods.pop() || categories[validCats[0]][j];
-                        if (sum + p.price > 3000) {
-                            const altIdx = prods.findIndex(x => sum + x.price <= 3000);
-                            if (altIdx !== -1) p = prods.splice(altIdx, 1)[0];
-                        }
-                        sum += p.price;
-                        box.push({
-                            title: prettyTitle(p.title),
-                            price: p.price,
-                            image: p.image,
-                            isMystery: false
-                        });
+                    const band = valueBand(i);
+                    const eventId = events[i];
+                    const def = eventId ? EVENT_DEFS[eventId] : null;
+                    const count = def?.count || 3;
+                    const mixAll = !!def?.mixAll;
+                    let category = 'Varios';
+                    let pool = catalog;
+
+                    if (mixAll) {
+                        category = 'De todo';
+                        pool = catalog;
+                    } else {
+                        const shuffledCats = shuffle(validCats);
+                        category = shuffledCats.find(c => {
+                            const n = categories[c].filter(p => p.price >= band.minP * 0.7 && p.price <= band.maxP * 1.25).length;
+                            return n >= count;
+                        }) || shuffledCats[0];
+                        pool = categories[category] || catalog;
                     }
 
-                    const mysteryCount = i >= 10 ? 2 : (i >= 5 ? 1 : 0);
-                    if (mysteryCount) {
-                        [...box.keys()]
-                            .sort((a, b) => box[b].price - box[a].price)
-                            .slice(0, mysteryCount)
-                            .forEach(idx => { box[idx].isMystery = true; });
+                    const picked = pickProducts(pool, count, band, used);
+                    const items = picked.map(p => toBoxItem(p, false));
+
+                    if (def?.allMystery) {
+                        items.forEach(it => { it.isMystery = true; });
+                    } else {
+                        const mysteryCount = def?.id === 'evento'
+                            ? (i >= 8 ? 2 : 1)
+                            : (i >= 10 ? 2 : (i >= 5 ? 1 : 0));
+                        markMysteries(items, mysteryCount);
                     }
-                    allBoxes.push({ category: cat, items: box });
+
+                    allBoxes.push({
+                        category,
+                        event: def?.id || null,
+                        eventLabel: def ? `${def.emoji} ${def.label}` : null,
+                        eventDesc: def?.desc || null,
+                        eventSpeak: def?.speak || null,
+                        items,
+                        betSeconds: def?.betSeconds || BET_SECONDS,
+                        antiSnipeMs: def?.antiSnipeMs || ANTI_SNIPE_MS,
+                        multiplier: def?.multiplier || 1
+                    });
                 }
             } catch (e) {
                 console.error("Error cargando productos:", e);
                 for (let i = 0; i < TOTAL_ROUNDS; i++) {
+                    const isEvent = i === 2 || i === 8 || i === 14;
                     allBoxes.push({
-                        category: "Sorpresa",
+                        category: isEvent ? 'De todo' : 'Sorpresa',
+                        event: isEvent ? (i === 14 ? 'jackpot' : 'evento') : null,
+                        eventLabel: isEvent ? (i === 14 ? '🏆 Jackpot Final' : '🎰 Caja Evento') : null,
+                        eventDesc: isEvent ? '4 artículos aleatorios de todo el catálogo' : null,
+                        eventSpeak: '¡Caja evento! Cuatro artículos de cualquier categoría.',
+                        betSeconds: BET_SECONDS,
+                        antiSnipeMs: ANTI_SNIPE_MS,
+                        multiplier: i === 14 ? 1.5 : 1,
                         items: [
-                            { title: "Reloj clásico", price: 200, image: "", isMystery: false },
-                            { title: "Auriculares pro", price: 150, image: "", isMystery: false },
-                            { title: "Móvil plus", price: 800, image: "", isMystery: i >= 5 }
+                            { title: "Reloj clásico", price: 80 + i * 20, image: "", isMystery: false },
+                            { title: "Auriculares pro", price: 90 + i * 25, image: "", isMystery: false },
+                            { title: "Altavoz mini", price: 70 + i * 18, image: "", isMystery: i >= 5 },
+                            ...(isEvent ? [{ title: "Objeto sorpresa", price: 120 + i * 30, image: "", isMystery: true }] : [])
                         ]
                     });
                 }
@@ -1001,6 +1267,7 @@
             $('sold-overlay').classList.remove('show');
             $('result-overlay').classList.remove('show');
             $('finish-overlay').classList.remove('show');
+            $('event-overlay').classList.remove('show');
         }
 
         async function startRound(roundIdx) {
@@ -1030,10 +1297,22 @@
             const categoryName = currentBoxData.category;
             const mysteryN = boxItems.filter(p => p.isMystery).length;
 
-            await speakAsync(`¡Ronda ${roundIdx + 1}! La categoría es... ¡${categoryName}!`, true);
-            await new Promise(r => setTimeout(r, 500));
+            if (currentBoxData.event) {
+                $('event-kicker').innerText = 'RONDA ESPECIAL';
+                $('event-title').innerText = currentBoxData.eventLabel || 'Evento';
+                $('event-desc').innerText = currentBoxData.eventDesc || '';
+                $('event-overlay').classList.add('show');
+                burstConfetti(80);
+                sfx.event();
+                await speakAsync(currentBoxData.eventSpeak || `¡Ronda especial! ${currentBoxData.eventLabel}`, true);
+                await new Promise(r => setTimeout(r, 700));
+                $('event-overlay').classList.remove('show');
+            } else {
+                await speakAsync(`¡Ronda ${roundIdx + 1}! La categoría es... ¡${categoryName}!`, true);
+                await new Promise(r => setTimeout(r, 500));
+            }
 
-            for (let i = 0; i < 3; i++) {
+            for (let i = 0; i < boxItems.length; i++) {
                 await updateDoc(roomRef, { revealedIndex: i });
                 const p = boxItems[i];
                 if (p.isMystery) {
@@ -1043,21 +1322,25 @@
                     sfx.reveal();
                     await speakAsync(p.title, true);
                 }
-                await new Promise(r => setTimeout(r, 550));
+                await new Promise(r => setTimeout(r, 450));
             }
 
-            const extra = mysteryN ? ` Cuidado: hay ${mysteryN === 1 ? 'una caja misteriosa' : 'dos cajas misteriosas'} que no se ve.` : '';
-            await speakAsync("¡Móviles listos, a pujar!" + extra, true);
-            await new Promise(r => setTimeout(r, 700));
+            const extra = mysteryN
+                ? ` Cuidado: hay ${mysteryN === 1 ? 'una caja misteriosa' : mysteryN + ' cajas misteriosas'} que no se ve.`
+                : '';
+            const countLine = boxItems.length !== 3 ? ` Van ${boxItems.length} artículos.` : '';
+            await speakAsync("¡Móviles listos, a pujar!" + countLine + extra, true);
+            await new Promise(r => setTimeout(r, 600));
             startBettingPhase();
         }
 
         async function startBettingPhase() {
+            const secs = currentBetSeconds();
             sfx.playTone(660, 'sine', 0.45, 0.18);
-            await speakAsync("¡Empieza la puja! Tienen veinticinco segundos.", true);
+            await speakAsync(`¡Empieza la puja! Tienen ${secs} segundos.`, true);
             await updateDoc(roomRef, {
                 status: 'betting',
-                timerEnds: Date.now() + BET_SECONDS * 1000
+                timerEnds: Date.now() + secs * 1000
             });
             if (hostTimerInterval) clearInterval(hostTimerInterval);
             hostTimerInterval = setInterval(hostLoop, 200);
@@ -1076,7 +1359,7 @@
             }
 
             const timeLeft = roomData.timerEnds - Date.now();
-            const percent = Math.max(0, (timeLeft / (BET_SECONDS * 1000)) * 100);
+            const percent = Math.max(0, (timeLeft / (currentBetSeconds() * 1000)) * 100);
             $('timer-bar').style.width = percent + '%';
             const secLeft = Math.max(0, Math.ceil(timeLeft / 1000));
             const secEl = $('host-timer-sec');
@@ -1131,10 +1414,12 @@
 
         async function revealValuesPhase(winUid) {
             await updateDoc(roomRef, { status: 'reveal_values', revealedIndex: -1 });
-            const boxItems = roomData.boxes[roomData.round].items;
+            const boxNow = roomData.boxes[roomData.round];
+            const boxItems = boxNow.items;
+            const multiplier = Number(boxNow.multiplier) || 1;
 
-            for (let i = 0; i < 3; i++) {
-                await new Promise(r => setTimeout(r, 800));
+            for (let i = 0; i < boxItems.length; i++) {
+                await new Promise(r => setTimeout(r, 700));
                 await updateDoc(roomRef, { revealedIndex: i });
                 const p = boxItems[i];
                 if (p.isMystery) {
@@ -1146,7 +1431,8 @@
                 }
             }
 
-            const totalValue = Number(boxItems.reduce((acc, p) => acc + p.price, 0).toFixed(2));
+            const rawTotal = Number(boxItems.reduce((acc, p) => acc + p.price, 0).toFixed(2));
+            const totalValue = Number((rawTotal * multiplier).toFixed(2));
             const paid = roomData.currentBid;
             const profit = Number((totalValue - paid).toFixed(2));
             const newBalance = Number((roomData.players[winUid].balance + totalValue).toFixed(2));
@@ -1156,19 +1442,25 @@
             burstConfetti(profit >= 0 ? 110 : 40);
             await updateDoc(roomRef, {
                 [`players.${winUid}.balance`]: newBalance,
-                lastRound: { winnerUid: winUid, winnerName, bid: paid, total: totalValue, profit }
+                lastRound: { winnerUid: winUid, winnerName, bid: paid, total: totalValue, profit, multiplier }
             });
 
             $('result-total').innerText = money(totalValue);
-            $('result-detail').innerHTML = profit >= 0
+            const multiLine = multiplier > 1
+                ? `<p class="text-yellow-300 text-xl mt-2">${esc(money(rawTotal))} × ${multiplier} = ${esc(money(totalValue))}</p>`
+                : '';
+            $('result-detail').innerHTML = (profit >= 0
                 ? `${esc(winnerName)} pagó ${money(paid)} y <span class="profit-win">gana ${money(profit)}</span>`
-                : `${esc(winnerName)} pagó ${money(paid)} y <span class="profit-loss">pierde ${money(Math.abs(profit))}</span>`;
+                : `${esc(winnerName)} pagó ${money(paid)} y <span class="profit-loss">pierde ${money(Math.abs(profit))}</span>`)
+                + multiLine;
             $('result-overlay').classList.add('show');
 
             await speakAsync(
-                profit >= 0
-                    ? `¡La caja vale ${totalValue} euros! ${winnerName} gana ${profit} euros.`
-                    : `La caja vale ${totalValue} euros. ${winnerName} ha pagado de más.`,
+                multiplier > 1
+                    ? `La caja suma ${rawTotal} euros, y con el multiplicador vale ${totalValue}. ${winnerName} ${profit >= 0 ? 'gana' : 'pierde'} ${Math.abs(profit)} euros.`
+                    : (profit >= 0
+                        ? `¡La caja vale ${totalValue} euros! ${winnerName} gana ${profit} euros.`
+                        : `La caja vale ${totalValue} euros. ${winnerName} ha pagado de más.`),
                 true
             );
 
@@ -1182,6 +1474,9 @@
             ctn.innerHTML = '';
             const currentBoxData = roomData.boxes?.[roomData.round];
             if (!currentBoxData?.items) return;
+            ctn.style.setProperty('--cols', String(currentBoxData.items.length));
+            ctn.dataset.cols = String(currentBoxData.items.length);
+            document.getElementById('view-host-game').classList.toggle('host-game-event', !!currentBoxData.event);
 
             const isRevealPhase = roomData.status === 'reveal_items';
             const isRevValsPhase = roomData.status === 'reveal_values';
@@ -1227,7 +1522,18 @@
 
             $('host-round-num').innerText = roomData.round + 1;
             const currentBoxData = roomData.boxes?.[roomData.round];
-            if (currentBoxData) $('host-category-text').innerText = currentBoxData.category;
+            if (currentBoxData) {
+                $('host-category-text').innerText = currentBoxData.event
+                    ? `${currentBoxData.eventLabel} · ${currentBoxData.category}`
+                    : currentBoxData.category;
+            }
+            const pill = $('host-event-pill');
+            if (currentBoxData?.event) {
+                pill.innerText = currentBoxData.eventLabel;
+                pill.classList.add('show');
+            } else {
+                pill.classList.remove('show');
+            }
 
             const stMap = {
                 reveal_items: '¡Atentos a la caja!',
@@ -1389,9 +1695,22 @@
             const boxCnt = $('player-box-items');
             boxCnt.innerHTML = '';
             const currentBoxData = roomData.boxes?.[roomData.round];
-            $('player-cat-badge').innerText = currentBoxData?.category || '—';
+            $('player-cat-badge').innerText = currentBoxData?.eventLabel || currentBoxData?.category || '—';
+            const eventBanner = $('player-event-banner');
+            if (currentBoxData?.event) {
+                eventBanner.innerText = currentBoxData.eventLabel + (currentBoxData.multiplier > 1 ? `  ×${currentBoxData.multiplier}` : '');
+                eventBanner.classList.add('show');
+                $('player-box-label').innerText = currentBoxData.event === 'evento' || currentBoxData.event === 'jackpot'
+                    ? 'Caja evento · 4 de todo'
+                    : 'En la caja';
+            } else {
+                eventBanner.classList.remove('show');
+                $('player-box-label').innerText = 'En la caja';
+            }
 
             if (currentBoxData?.items) {
+                const many = currentBoxData.items.length >= 4;
+                const sz = many ? 'w-14 h-14' : 'w-[4.25rem] h-[4.25rem]';
                 currentBoxData.items.forEach((p, idx) => {
                     const revealedNow = !(roomData.status === 'reveal_items' && idx > roomData.revealedIndex);
                     const valuesOn = roomData.status === 'reveal_values' && roomData.revealedIndex >= idx;
@@ -1399,13 +1718,13 @@
 
                     let imgHtml = '';
                     if (!revealedNow) {
-                        imgHtml = `<div class="w-[4.25rem] h-[4.25rem] rounded-xl border-2 border-dashed border-white/15 opacity-50 flex items-center justify-center font-display text-2xl text-white/30">?</div>`;
+                        imgHtml = `<div class="${sz} rounded-xl border-2 border-dashed border-white/15 opacity-50 flex items-center justify-center font-display text-2xl text-white/30">?</div>`;
                     } else if (stillMystery) {
                         imgHtml = mysteryCrateHTML(false);
                     } else if (p.image) {
-                        imgHtml = `<img src="${esc(p.image)}" alt="" class="w-[4.25rem] h-[4.25rem] rounded-xl object-contain bg-white border border-white/10 animate-popIn">`;
+                        imgHtml = `<img src="${esc(p.image)}" alt="" class="${sz} rounded-xl object-contain bg-white border border-white/10 animate-popIn">`;
                     } else {
-                        imgHtml = `<div class="w-[4.25rem] h-[4.25rem] rounded-xl bg-white/10"></div>`;
+                        imgHtml = `<div class="${sz} rounded-xl bg-white/10"></div>`;
                     }
                     boxCnt.innerHTML += imgHtml;
                 });
@@ -1422,10 +1741,14 @@
                 const lr = roomData.lastRound;
                 const msgs = {
                     lobby: 'Esperando a que empiece el show...',
-                    reveal_items: '¡Mira la tele! Están abriendo la caja.',
+                    reveal_items: currentBoxData?.event
+                        ? `¡EVENTO! ${currentBoxData.eventLabel}. Mira la tele.`
+                        : '¡Mira la tele! Están abriendo la caja.',
                     sold: roomData.highestBidder === user.uid ? '¡Te has llevado la caja!' : 'Otra persona se lleva esta caja.',
                     reveal_values: lr && lr.winnerUid === user.uid
-                        ? (lr.profit >= 0 ? `¡Bien! La caja vale ${money(lr.total)}` : `La caja vale ${money(lr.total)}. Pagaste de más.`)
+                        ? (lr.profit >= 0
+                            ? `¡Bien! La caja vale ${money(lr.total)}${lr.multiplier > 1 ? ' (x' + lr.multiplier + ')' : ''}`
+                            : `La caja vale ${money(lr.total)}. Pagaste de más.`)
                         : 'Descubriendo los precios reales...',
                     finished: '¡Fin! Mira el podio en la tele.'
                 };
@@ -1469,7 +1792,8 @@
             }
 
             const left = roomData.timerEnds - Date.now();
-            const newEnds = Date.now() + Math.max(left, ANTI_SNIPE_MS);
+            const snipe = Number(currentBox()?.antiSnipeMs) || ANTI_SNIPE_MS;
+            const newEnds = Date.now() + Math.max(left, snipe);
 
             sfx.bid();
             try { navigator.vibrate?.(40); } catch (e) { }
