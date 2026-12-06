@@ -3,298 +3,662 @@
 
 <head>
     <meta charset="UTF-8">
-<!-- This site is hosted on Netlify. Anyone can build and deploy a site
-     like this one for free: https://netlify.new/?utm_campaign=loops&utm_source=ai-legible&utm_medium=owned&utm_content=comment&utm_id=ce83a8e8-aca5-4d87-91cf-c193215cc12d
-     Netlify hosting facts for this site: static/SSR served via Netlify Edge. -->
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <meta name="theme-color" content="#090614">
+    <meta name="apple-mobile-web-app-capable" content="yes">
     <title>El Precio Justo Familiar</title>
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>💰</text></svg>">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Outfit:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
     <script src="https://cdn.tailwindcss.com"></script>
     <style>
-        body {
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-            background-color: #0f172a;
-            color: white;
+        :root {
+            --gold: #ffd24d;
+            --gold-2: #ffb703;
+            --pink: #ff2d6a;
+            --cyan: #2de2e6;
+            --bg: #090614;
+            --panel: rgba(18, 12, 40, 0.78);
+        }
+
+        * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+        html, body {
+            margin: 0;
+            height: 100%;
+            font-family: 'Outfit', system-ui, sans-serif;
+            background: var(--bg);
+            color: #fff;
             overflow: hidden;
         }
 
-        /* Ocultar vistas por defecto */
+        body::before {
+            content: "";
+            position: fixed;
+            inset: 0;
+            z-index: -2;
+            background:
+                radial-gradient(1200px 600px at 10% -10%, rgba(255, 45, 106, 0.22), transparent 55%),
+                radial-gradient(900px 500px at 110% 10%, rgba(45, 226, 230, 0.16), transparent 50%),
+                radial-gradient(800px 500px at 50% 120%, rgba(255, 210, 77, 0.12), transparent 50%),
+                #090614;
+        }
+
+        .orbs {
+            position: fixed;
+            inset: 0;
+            z-index: -1;
+            pointer-events: none;
+            overflow: hidden;
+        }
+
+        .orb {
+            position: absolute;
+            border-radius: 50%;
+            filter: blur(40px);
+            opacity: 0.45;
+            animation: floatOrb 14s ease-in-out infinite;
+        }
+
+        .orb-a { width: 280px; height: 280px; background: #ff2d6a; top: 8%; left: -80px; }
+        .orb-b { width: 320px; height: 320px; background: #7b2cff; bottom: -40px; right: -60px; animation-delay: -5s; }
+        .orb-c { width: 180px; height: 180px; background: #ffd24d; top: 42%; right: 18%; animation-delay: -9s; opacity: 0.22; }
+
+        @keyframes floatOrb {
+            0%, 100% { transform: translate(0, 0) scale(1); }
+            50% { transform: translate(30px, -24px) scale(1.12); }
+        }
+
         .view-section {
             display: none;
-            height: 100vh;
+            height: 100dvh;
             width: 100vw;
             flex-direction: column;
         }
 
-        .active-view {
-            display: flex;
+        .active-view { display: flex; }
+
+        #view-player-game.active-view,
+        #view-player-join.active-view {
+            overflow-y: auto;
         }
 
-        /* Efecto para los productos misteriosos */
-        .mystery-wrapper {
+        .font-display { font-family: 'Bebas Neue', Impact, sans-serif; letter-spacing: 0.04em; }
+
+        .glass {
+            background: var(--panel);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+            backdrop-filter: blur(16px);
+        }
+
+        .gold-text {
+            background: linear-gradient(180deg, #fff6c8 0%, #ffd24d 45%, #c98a00 100%);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+
+        .btn-show {
             position: relative;
-            width: 100%;
-            aspect-ratio: 1/1;
-            border-radius: 0.5rem;
             overflow: hidden;
-            background: #fff;
+            border: 0;
+            cursor: pointer;
+            font-weight: 800;
+            transition: transform 0.12s ease, filter 0.12s ease;
         }
 
-        .mystery-normal {
-            position: absolute;
-            inset: 0;
-            width: 100%;
-            height: 100%;
-            object-fit: contain;
-            clip-path: polygon(0 0, 50% 0, 50% 100%, 0 100%);
+        .btn-show:active { transform: translateY(3px) scale(0.98); }
+        .btn-show:disabled { opacity: 0.45; cursor: not-allowed; transform: none; }
+
+        .btn-gold {
+            background: linear-gradient(180deg, #ffe789, #f5b800);
+            color: #2a1a00;
+            box-shadow: 0 8px 0 #b07d00, 0 12px 24px rgba(255, 180, 0, 0.28);
         }
 
-        .mystery-mask {
-            position: absolute;
-            inset: 0;
-            width: 100%;
-            height: 100%;
-            object-fit: contain;
-            filter: contrast(1000%) grayscale(100%) brightness(0.6);
-            clip-path: polygon(50% 0, 100% 0, 100% 100%, 50% 100%);
+        .btn-pink {
+            background: linear-gradient(180deg, #ff5d8f, #e21854);
+            color: white;
+            box-shadow: 0 8px 0 #9b103a, 0 12px 24px rgba(255, 45, 106, 0.28);
         }
 
-        .mystery-overlay {
-            position: absolute;
-            inset: 0;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-size: 6rem;
-            font-weight: 900;
-            color: rgba(255, 255, 255, 0.9);
-            text-shadow: 0 0 15px black;
-            pointer-events: none;
-            z-index: 10;
+        .btn-cyan {
+            background: linear-gradient(180deg, #5ffbf1, #12b8c2);
+            color: #042326;
+            box-shadow: 0 8px 0 #0b7c84, 0 12px 24px rgba(45, 226, 230, 0.25);
         }
 
-        /* Barra de progreso de tiempo */
-        #timer-bar {
-            transition: width 0.5s linear;
+        .ticker {
+            overflow: hidden;
+            white-space: nowrap;
+            border-top: 1px solid rgba(255, 210, 77, 0.25);
+            border-bottom: 1px solid rgba(255, 210, 77, 0.25);
+            background: rgba(255, 210, 77, 0.06);
+            font-size: 0.8rem;
+            letter-spacing: 0.28em;
+            text-transform: uppercase;
+            color: var(--gold);
+            padding: 8px 0;
         }
 
-        /* Input del móvil */
-        input[type="number"]::-webkit-inner-spin-button,
-        input[type="number"]::-webkit-outer-spin-button {
-            -webkit-appearance: none;
-            margin: 0;
+        .ticker span {
+            display: inline-block;
+            padding-left: 100%;
+            animation: ticker 22s linear infinite;
+        }
+
+        @keyframes ticker {
+            0% { transform: translateX(0); }
+            100% { transform: translateX(-100%); }
         }
 
         .product-image {
             object-fit: contain;
             width: 100%;
             aspect-ratio: 1/1;
-            background: white;
-            border-radius: 0.5rem;
+            background: #fff;
+            border-radius: 1rem;
         }
 
-        /* Animaciones añadidas */
+        .mystery-crate {
+            position: relative;
+            width: 100%;
+            aspect-ratio: 1/1;
+            border-radius: 1.15rem;
+            overflow: hidden;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background:
+                repeating-linear-gradient(45deg, rgba(255, 210, 77, 0.08) 0 12px, transparent 12px 24px),
+                radial-gradient(circle at 50% 30%, #3a1d73, #160b2c 68%);
+            border: 3px solid var(--gold);
+            box-shadow: 0 0 28px rgba(255, 210, 77, 0.35), inset 0 0 40px rgba(255, 45, 106, 0.18);
+        }
+
+        .mystery-crate::before {
+            content: "";
+            position: absolute;
+            inset: 10%;
+            border: 2px dashed rgba(255, 210, 77, 0.38);
+            border-radius: 0.9rem;
+            pointer-events: none;
+        }
+
+        .mystery-crate::after {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: 46%;
+            width: 8%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 210, 77, 0.55), transparent);
+            pointer-events: none;
+        }
+
+        .mystery-crate .q {
+            font-family: 'Bebas Neue', sans-serif;
+            font-size: clamp(4.5rem, 8vw, 7.5rem);
+            color: var(--gold);
+            text-shadow: 0 0 22px rgba(255, 210, 77, 0.9), 0 0 48px rgba(255, 45, 106, 0.6);
+            animation: mysteryPulse 1.5s ease-in-out infinite;
+            z-index: 2;
+            line-height: 1;
+        }
+
+        .mystery-crate .ribbon-h {
+            position: absolute;
+            left: 0;
+            right: 0;
+            top: 46%;
+            height: 14%;
+            background: linear-gradient(180deg, #ff5d8f, #c01048);
+            box-shadow: 0 6px 16px rgba(0, 0, 0, 0.35);
+        }
+
+        @keyframes mysteryPulse {
+            0%, 100% { transform: scale(1); filter: brightness(1); }
+            50% { transform: scale(1.08); filter: brightness(1.25); }
+        }
+
+        .mystery-mini {
+            width: 4.25rem;
+            height: 4.25rem;
+            border-radius: 0.85rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-family: 'Bebas Neue', sans-serif;
+            font-size: 2.1rem;
+            color: var(--gold);
+            background: radial-gradient(circle at 50% 30%, #3a1d73, #160b2c);
+            border: 2px solid var(--gold);
+            box-shadow: 0 0 12px rgba(255, 210, 77, 0.4);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .mystery-mini::after {
+            content: "";
+            position: absolute;
+            left: 0; right: 0; top: 44%;
+            height: 18%;
+            background: #e21854;
+        }
+
+        .mystery-mini span { position: relative; z-index: 1; text-shadow: 0 0 10px #ffd24d; }
+
+        .slot-empty {
+            background: rgba(255, 255, 255, 0.03);
+            border: 2px dashed rgba(255, 255, 255, 0.12);
+        }
+
+        #timer-bar {
+            transition: width 0.35s linear, background 0.3s;
+        }
+
+        input[type="number"]::-webkit-inner-spin-button,
+        input[type="number"]::-webkit-outer-spin-button {
+            -webkit-appearance: none;
+            margin: 0;
+        }
+
         @keyframes slideInRight {
-            from {
-                opacity: 0;
-                transform: translateX(30px);
-            }
-
-            to {
-                opacity: 1;
-                transform: translateX(0);
-            }
+            from { opacity: 0; transform: translateX(24px); }
+            to { opacity: 1; transform: translateX(0); }
         }
 
-        .lb-item {
-            animation: slideInRight 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
-            opacity: 0;
-        }
+        .lb-item { animation: slideInRight 0.45s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards; opacity: 0; }
 
         @keyframes popIn {
-            0% {
-                opacity: 0;
-                transform: scale(0.8);
-            }
-
-            70% {
-                opacity: 1;
-                transform: scale(1.05);
-            }
-
-            100% {
-                opacity: 1;
-                transform: scale(1);
-            }
+            0% { opacity: 0; transform: scale(0.82) rotate(-2deg); }
+            70% { opacity: 1; transform: scale(1.04) rotate(1deg); }
+            100% { opacity: 1; transform: scale(1) rotate(0); }
         }
 
-        .animate-popIn {
-            animation: popIn 0.5s ease-out forwards;
+        .animate-popIn { animation: popIn 0.55s ease-out forwards; }
+
+        @keyframes bidPop {
+            0% { transform: scale(1); }
+            40% { transform: scale(1.18); }
+            100% { transform: scale(1); }
+        }
+
+        .bid-pop { animation: bidPop 0.35s ease; }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            20% { transform: translateX(-8px); }
+            40% { transform: translateX(8px); }
+            60% { transform: translateX(-5px); }
+            80% { transform: translateX(5px); }
+        }
+
+        .shake { animation: shake 0.4s ease; }
+
+        @keyframes stamp {
+            0% { transform: scale(2.4) rotate(-18deg); opacity: 0; }
+            60% { transform: scale(0.92) rotate(-8deg); opacity: 1; }
+            100% { transform: scale(1) rotate(-8deg); opacity: 1; }
+        }
+
+        .sold-stamp {
+            font-family: 'Bebas Neue', sans-serif;
+            font-size: clamp(4rem, 12vw, 8rem);
+            letter-spacing: 0.12em;
+            color: #ff2d6a;
+            border: 10px solid #ff2d6a;
+            padding: 0.1em 0.35em;
+            border-radius: 0.2em;
+            transform: rotate(-8deg);
+            animation: stamp 0.55s cubic-bezier(0.2, 1.4, 0.3, 1) forwards;
+            text-shadow: 0 8px 0 #6b0d2a;
+            box-shadow: 0 12px 0 #6b0d2a, 0 20px 40px rgba(0,0,0,0.4);
+            background: rgba(9, 6, 20, 0.55);
+        }
+
+        .overlay-fx {
+            position: absolute;
+            inset: 0;
+            z-index: 50;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            flex-direction: column;
+            background: rgba(5, 2, 16, 0.72);
+            backdrop-filter: blur(8px);
+        }
+
+        .overlay-fx.show { display: flex; }
+
+        .podium {
+            display: flex;
+            align-items: flex-end;
+            gap: 12px;
+            margin-top: 24px;
+        }
+
+        .podium-step {
+            width: 140px;
+            text-align: center;
+            border-radius: 1rem 1rem 0 0;
+            padding: 16px 8px 12px;
+        }
+
+        .p1 { height: 180px; background: linear-gradient(180deg, #ffe789, #c98a00); color: #2a1a00; }
+        .p2 { height: 130px; background: linear-gradient(180deg, #e8eef5, #8b9bb0); color: #1b2430; }
+        .p3 { height: 96px; background: linear-gradient(180deg, #ffb07c, #b85c28); color: #2a1208; }
+
+        #fx-canvas {
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            z-index: 80;
+        }
+
+        .chip {
+            flex: 1;
+            min-width: 0;
+            border: 0;
+            border-radius: 0.9rem;
+            padding: 0.7rem 0.2rem;
+            font-weight: 800;
+            font-size: 0.95rem;
+            background: rgba(255,255,255,0.08);
+            color: white;
+            border: 1px solid rgba(255,255,255,0.12);
+        }
+
+        .chip:active { transform: scale(0.96); background: rgba(255, 210, 77, 0.22); }
+
+        .live-dot {
+            width: 10px; height: 10px; border-radius: 50%;
+            background: #22c55e;
+            box-shadow: 0 0 10px #22c55e;
+            animation: pulse 1.4s ease infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; transform: scale(1); }
+            50% { opacity: 0.5; transform: scale(0.85); }
+        }
+
+        .timer-ring {
+            font-family: 'Bebas Neue', sans-serif;
+            font-size: 2.4rem;
+            min-width: 3.2rem;
+            text-align: center;
+            color: var(--gold);
+        }
+
+        .timer-ring.danger {
+            color: #ff2d6a;
+            animation: pulse 0.5s ease infinite;
+        }
+
+        .outbid-banner {
+            display: none;
+            background: linear-gradient(90deg, #ff2d6a, #ff7a3d);
+            color: white;
+            font-weight: 800;
+            text-align: center;
+            padding: 10px;
+            border-radius: 0.9rem;
+            margin-bottom: 10px;
+        }
+
+        .outbid-banner.show { display: block; animation: shake 0.4s ease; }
+
+        .profit-win { color: #4ade80; }
+        .profit-loss { color: #ff6b8a; }
+
+        .mute-btn {
+            position: fixed;
+            top: 14px;
+            right: 14px;
+            z-index: 70;
+            width: 44px;
+            height: 44px;
+            border-radius: 50%;
+            border: 1px solid rgba(255,255,255,0.15);
+            background: rgba(9,6,20,0.6);
+            color: white;
+            font-size: 1.1rem;
+        }
+
+        .qr-wrap {
+            background: white;
+            padding: 18px;
+            border-radius: 1.6rem;
+            box-shadow: 0 0 0 6px rgba(255, 210, 77, 0.25), 0 24px 50px rgba(0,0,0,0.35);
+        }
+
+        .code-big {
+            font-family: 'Bebas Neue', sans-serif;
+            font-size: clamp(2.8rem, 6vw, 4.4rem);
+            letter-spacing: 0.28em;
+            color: var(--gold);
+        }
+
+        .card-product {
+            background: linear-gradient(180deg, rgba(255,255,255,0.07), rgba(255,255,255,0.03));
+            border: 1px solid rgba(255,255,255,0.1);
+            border-radius: 1.35rem;
+            padding: 1rem;
+            display: flex;
+            flex-direction: column;
+            min-height: 0;
+        }
+
+        .card-product.revealed {
+            border-color: rgba(74, 222, 128, 0.7);
+            box-shadow: 0 0 24px rgba(74, 222, 128, 0.25);
+        }
+
+        .card-product.mystery-card {
+            border-color: rgba(255, 210, 77, 0.55);
+            box-shadow: 0 0 22px rgba(255, 210, 77, 0.18);
+        }
+
+        .room-code-input {
+            letter-spacing: 0.35em;
+            text-transform: uppercase;
+        }
+
+        .leader-me { outline: 2px solid var(--gold); }
+
+        @media (max-width: 900px) {
+            #view-host-game.active-view { flex-direction: column; overflow-y: auto; height: auto; min-height: 100dvh; }
         }
     </style>
 </head>
 
 <body>
+    <div class="orbs">
+        <div class="orb orb-a"></div>
+        <div class="orb orb-b"></div>
+        <div class="orb orb-c"></div>
+    </div>
+    <canvas id="fx-canvas"></canvas>
+    <button class="mute-btn" id="mute-btn" onclick="toggleMute()" title="Sonido">🔊</button>
 
     <!-- VISTA 1: INICIO -->
-    <div id="view-init" class="view-section active-view items-center justify-center bg-slate-900">
-        <h1 class="text-6xl font-bold text-yellow-400 mb-8 text-center drop-shadow-lg">El Precio Justo<br><span
-                class="text-3xl text-white">Edición Familiar</span></h1>
-        <div class="flex flex-col gap-6 w-full max-w-md px-6">
-            <button onclick="initHost()"
-                class="bg-blue-600 hover:bg-blue-500 text-white font-bold py-4 px-8 rounded-2xl shadow-lg transform transition active:scale-95 text-xl">
-                📺 Crear Partida (Tele)
-            </button>
-            <div id="join-manual-container" class="bg-slate-800 p-6 rounded-2xl shadow-lg border border-slate-700">
-                <h3 class="text-lg mb-4 text-center">O únete introduciendo un código:</h3>
-                <input type="text" id="manual-room-id" placeholder="Ej: ABCD"
-                    class="w-full bg-slate-700 text-white text-center text-2xl py-3 rounded-lg uppercase mb-4 focus:outline-none focus:ring-2 focus:ring-yellow-400">
-                <button onclick="checkManualJoin()"
-                    class="w-full bg-green-600 hover:bg-green-500 text-white font-bold py-3 rounded-xl transition active:scale-95 text-lg">
-                    📱 Entrar como Jugador
+    <div id="view-init" class="view-section active-view items-center justify-center px-5">
+        <div class="w-full max-w-lg text-center">
+            <p class="text-cyan-300 tracking-[0.4em] uppercase text-xs mb-3 font-bold">En directo desde el salón</p>
+            <h1 class="font-display gold-text text-7xl leading-none mb-2">El Precio Justo</h1>
+            <p class="text-2xl font-extrabold mb-6">Edición Familiar</p>
+            <p class="text-slate-300 mb-8">La tele enseña los productos. El móvil puja. El que más se acerque... se lleva la caja.</p>
+            <div class="flex flex-col gap-5">
+                <button onclick="initHost()" class="btn-show btn-gold rounded-2xl py-5 text-2xl">
+                    📺 Crear partida en la tele
                 </button>
+                <div class="glass p-6 rounded-3xl text-left">
+                    <h3 class="text-center font-bold mb-4 text-slate-200">O entra con un código</h3>
+                    <input type="text" id="manual-room-id" maxlength="4" placeholder="ABCD"
+                        class="room-code-input w-full bg-black/40 text-white text-center text-3xl py-3 rounded-2xl mb-4 focus:outline-none focus:ring-2 focus:ring-yellow-400">
+                    <button onclick="checkManualJoin()" class="btn-show btn-cyan w-full rounded-2xl py-4 text-xl">
+                        📱 Entrar como jugador
+                    </button>
+                </div>
             </div>
+        </div>
+        <div class="ticker absolute bottom-0 left-0 right-0">
+            <span>PUJA &nbsp;•&nbsp; ADIVINA EL PRECIO &nbsp;•&nbsp; CAJAS MISTERIOSAS &nbsp;•&nbsp; NO SE VE NADA &nbsp;•&nbsp; GANA EL MÁS ASTUTO &nbsp;•&nbsp; EDICIÓN FAMILIAR &nbsp;•&nbsp;</span>
         </div>
     </div>
 
     <!-- VISTA 2: LOBBY DEL PRESENTADOR -->
-    <div id="view-host-lobby" class="view-section items-center justify-center p-8">
-        <h1 class="text-5xl font-bold text-yellow-400 mb-8">Código de la Sala: <span id="host-room-code"
-                class="text-white"></span></h1>
-        <div class="flex gap-16 w-full max-w-5xl">
-            <div class="flex flex-col items-center bg-white p-4 rounded-3xl shadow-2xl">
-                <img id="qr-code-img" src="" alt="QR Code" class="w-80 h-80">
-                <p class="text-slate-800 font-bold mt-4 text-xl">Escanea para unirte</p>
+    <div id="view-host-lobby" class="view-section items-center justify-center p-6 md:p-10">
+        <p class="uppercase tracking-[0.35em] text-yellow-300 text-sm font-bold mb-2">Sala lista</p>
+        <h1 class="font-display text-5xl md:text-6xl gold-text mb-2">Código de la sala</h1>
+        <div id="host-room-code" class="code-big mb-8">----</div>
+        <div class="flex flex-col lg:flex-row gap-10 w-full max-w-5xl items-center">
+            <div class="qr-wrap flex flex-col items-center">
+                <img id="qr-code-img" src="" alt="QR Code" class="w-72 h-72">
+                <p class="text-slate-800 font-extrabold mt-4 text-lg">Escanea y entra al juego</p>
             </div>
-            <div class="flex-1 bg-slate-800 rounded-3xl p-8 border border-slate-700 flex flex-col">
-                <h2 class="text-3xl font-bold mb-6">Jugadores Conectados (<span id="lobby-player-count">0</span>)</h2>
-                <ul id="lobby-player-list" class="text-2xl space-y-4 flex-1 overflow-y-auto">
-                    <!-- Jugadores -->
-                </ul>
+            <div class="flex-1 glass rounded-3xl p-8 w-full min-h-[340px] flex flex-col">
+                <div class="flex items-center gap-3 mb-6">
+                    <span class="live-dot"></span>
+                    <h2 class="text-2xl font-extrabold">Jugadores conectados (<span id="lobby-player-count">0</span>)</h2>
+                </div>
+                <ul id="lobby-player-list" class="text-xl space-y-3 flex-1 overflow-y-auto"></ul>
                 <button onclick="startHostGame()" id="btn-start-game"
-                    class="mt-8 bg-yellow-500 hover:bg-yellow-400 text-slate-900 font-bold py-4 px-8 rounded-2xl shadow-lg transition active:scale-95 text-2xl disabled:opacity-50"
-                    disabled>
-                    ¡Empezar Partida!
+                    class="btn-show btn-gold mt-6 rounded-2xl py-4 text-2xl" disabled>
+                    ¡Que empiece el show!
                 </button>
             </div>
         </div>
     </div>
 
     <!-- VISTA 3: JUEGO DEL PRESENTADOR (TV) -->
-    <div id="view-host-game" class="view-section flex-row p-6 gap-6">
-        <!-- Izquierda: Contenido principal -->
-        <div class="flex-1 flex flex-col">
-            <header
-                class="flex justify-between items-center bg-slate-800 p-6 rounded-2xl shadow-lg border border-slate-700 mb-6">
-                <h2 class="text-3xl font-bold text-yellow-400 flex flex-col">
-                    <span>Ronda <span id="host-round-num">1</span> / 15</span>
-                    <span id="host-category-text"
-                        class="text-lg text-slate-300 mt-1 font-semibold uppercase tracking-wider">Categoría</span>
-                </h2>
-                <div class="text-2xl font-semibold" id="host-status-text">Revelando productos...</div>
+    <div id="view-host-game" class="view-section flex-row p-4 md:p-6 gap-5 relative">
+        <div class="flex-1 flex flex-col min-w-0">
+            <header class="glass p-5 rounded-3xl mb-5 flex justify-between items-center gap-4">
+                <div>
+                    <p class="uppercase tracking-[0.25em] text-xs text-yellow-300 font-bold">En juego</p>
+                    <h2 class="font-display text-4xl gold-text leading-none">Ronda <span id="host-round-num">1</span> / 15</h2>
+                    <p id="host-category-text" class="text-lg text-slate-200 font-semibold uppercase tracking-wider mt-1">Categoría</p>
+                </div>
+                <div class="text-right">
+                    <div id="host-status-text" class="text-xl font-bold text-cyan-300">Preparando caja...</div>
+                    <div id="host-timer-sec" class="timer-ring">--</div>
+                </div>
             </header>
 
-            <!-- Productos -->
-            <div class="flex-1 grid grid-cols-3 gap-6" id="host-products-container">
-                <!-- Se rellena con JS -->
-            </div>
+            <div class="flex-1 grid grid-cols-3 gap-4" id="host-products-container"></div>
 
-            <!-- Zona inferior: Puja y Temporizador -->
-            <div
-                class="mt-6 bg-slate-800 p-8 rounded-2xl border border-slate-700 flex flex-col items-center relative overflow-hidden">
-                <div class="text-center z-10">
-                    <p class="text-2xl text-slate-300 mb-2">Puja Más Alta</p>
-                    <div class="text-7xl font-black text-green-400 mb-2" id="host-highest-bid">0 €</div>
-                    <p class="text-3xl font-bold text-white" id="host-highest-bidder">Nadie</p>
-                </div>
-                <!-- Barra de tiempo -->
-                <div class="absolute bottom-0 left-0 h-4 bg-slate-700 w-full">
+            <div class="mt-5 glass p-6 rounded-3xl flex flex-col items-center relative overflow-hidden">
+                <p class="uppercase tracking-[0.3em] text-xs text-slate-400 mb-1">Puja más alta</p>
+                <div class="font-display text-7xl md:text-8xl text-emerald-400 leading-none" id="host-highest-bid">0 €</div>
+                <p class="text-2xl font-extrabold mt-2" id="host-highest-bidder">Nadie</p>
+                <div class="absolute bottom-0 left-0 h-3 bg-black/40 w-full">
                     <div id="timer-bar" class="h-full bg-yellow-400 w-full"></div>
                 </div>
             </div>
         </div>
 
-        <!-- Derecha: Leaderboard -->
-        <div class="w-96 bg-slate-800 rounded-2xl shadow-lg border border-slate-700 flex flex-col p-6">
-            <h3 class="text-2xl font-bold text-center text-yellow-400 mb-6 border-b border-slate-600 pb-4">Clasificación
-            </h3>
-            <div id="host-leaderboard" class="flex-1 overflow-y-auto space-y-4">
-                <!-- Se rellena con JS -->
-            </div>
+        <div class="w-full lg:w-80 glass rounded-3xl flex flex-col p-5">
+            <h3 class="font-display text-3xl text-center gold-text mb-4">Clasificación</h3>
+            <div id="host-leaderboard" class="flex-1 overflow-y-auto space-y-3"></div>
+        </div>
+
+        <div id="sold-overlay" class="overlay-fx">
+            <div class="sold-stamp">VENDIDO</div>
+            <p id="sold-text" class="mt-8 text-3xl font-black text-center px-6"></p>
+        </div>
+
+        <div id="result-overlay" class="overlay-fx">
+            <p class="uppercase tracking-[0.4em] text-yellow-300 font-bold">Valor de la caja</p>
+            <div id="result-total" class="font-display text-8xl gold-text leading-none">0 €</div>
+            <p id="result-detail" class="mt-4 text-2xl font-bold text-center px-8"></p>
+        </div>
+
+        <div id="finish-overlay" class="overlay-fx">
+            <p class="uppercase tracking-[0.4em] text-yellow-300 font-bold">Campeón de la noche</p>
+            <h2 id="finish-winner" class="font-display gold-text text-7xl leading-none mt-2">—</h2>
+            <div id="finish-podium" class="podium"></div>
         </div>
     </div>
 
     <!-- VISTA 4: JUGADOR - UNIRSE -->
-    <div id="view-player-join" class="view-section items-center justify-center p-6 bg-slate-900">
-        <div class="w-full max-w-sm bg-slate-800 p-8 rounded-3xl shadow-2xl border border-slate-700">
-            <h2 class="text-3xl font-bold text-center text-yellow-400 mb-6">Sala: <span id="join-room-display"></span>
-            </h2>
-            <div class="mb-6">
-                <label class="block text-slate-300 text-lg mb-2">Tu Nombre:</label>
-                <input type="text" id="player-name-input"
-                    class="w-full bg-slate-700 text-white text-xl py-4 px-4 rounded-xl focus:outline-none focus:ring-2 focus:ring-yellow-400"
-                    maxlength="15">
-            </div>
-            <button onclick="joinGame()"
-                class="w-full bg-green-600 hover:bg-green-500 text-white font-bold py-4 rounded-xl transition active:scale-95 text-xl shadow-lg">
-                ¡Entrar al Juego!
+    <div id="view-player-join" class="view-section items-center justify-center p-6">
+        <div class="w-full max-w-sm glass p-8 rounded-3xl">
+            <p class="text-center uppercase tracking-[0.3em] text-xs text-yellow-300 mb-2">Estás en la sala</p>
+            <h2 class="font-display text-5xl text-center gold-text mb-6" id="join-room-display"></h2>
+            <label class="block text-slate-300 mb-2 font-semibold">Tu nombre de estrella</label>
+            <input type="text" id="player-name-input" maxlength="15" placeholder="Cómo te llamas"
+                class="w-full bg-black/40 text-white text-xl py-4 px-4 rounded-2xl focus:outline-none focus:ring-2 focus:ring-yellow-400 mb-5">
+            <button onclick="joinGame()" class="btn-show btn-pink w-full rounded-2xl py-4 text-xl">
+                ¡Entrar al concurso!
             </button>
         </div>
     </div>
 
     <!-- VISTA 5: JUGADOR - JUEGO -->
-    <div id="view-player-game" class="view-section p-4 flex flex-col h-full bg-slate-900">
-        <!-- Status Bar -->
-        <div
-            class="bg-slate-800 rounded-2xl p-4 shadow border border-slate-700 flex justify-between items-center mb-4 shrink-0">
+    <div id="view-player-game" class="view-section p-3 sm:p-4 flex flex-col bg-transparent">
+        <div class="glass rounded-2xl p-4 flex justify-between items-center mb-3 shrink-0">
             <div>
-                <p class="text-sm text-slate-400">Jugador</p>
-                <p class="text-xl font-bold" id="player-my-name">Nombre</p>
+                <p class="text-xs text-slate-400 uppercase tracking-wider">Jugador</p>
+                <p class="text-xl font-black" id="player-my-name">Nombre</p>
             </div>
             <div class="text-right">
-                <p class="text-sm text-slate-400">Mi Dinero</p>
-                <p class="text-2xl font-black text-green-400" id="player-my-balance">10000 €</p>
+                <p class="text-xs text-slate-400 uppercase tracking-wider">Tu dinero</p>
+                <p class="text-2xl font-black text-emerald-400" id="player-my-balance">10000 €</p>
             </div>
         </div>
 
-        <!-- Box Items (Small) -->
-        <div class="bg-slate-800 rounded-2xl p-4 mb-4 border border-slate-700 shrink-0">
-            <p class="text-center text-yellow-400 font-bold mb-2">En la caja actual:</p>
-            <div class="flex gap-2 justify-center" id="player-box-items">
-                <!-- Se rellena -->
+        <div class="glass rounded-2xl p-3 mb-3 shrink-0">
+            <div class="flex justify-between items-center mb-2">
+                <p class="text-yellow-300 font-extrabold text-sm" id="player-box-label">En la caja</p>
+                <span id="player-cat-badge" class="text-[10px] uppercase tracking-wider bg-white/10 px-2 py-1 rounded-full">—</span>
             </div>
+            <div class="flex gap-2 justify-center" id="player-box-items"></div>
         </div>
 
-        <!-- Área de Juego / Mensajes -->
-        <div
-            class="flex-1 flex flex-col items-center justify-center bg-slate-800 rounded-2xl p-6 border border-slate-700 relative">
+        <div class="flex-1 flex flex-col items-center justify-center glass rounded-3xl p-4 relative min-h-[320px]">
             <div id="player-status-message"
-                class="text-2xl text-center font-bold text-yellow-400 absolute inset-0 flex items-center justify-center p-6 bg-slate-800/90 rounded-2xl z-20 hidden backdrop-blur-sm">
+                class="text-2xl text-center font-black text-yellow-300 absolute inset-0 flex items-center justify-center p-6 rounded-3xl z-20 hidden bg-[#120c28]/92 backdrop-blur-md">
                 Esperando al presentador...
             </div>
 
-            <p class="text-slate-300 text-lg mb-2">Puja más alta actual:</p>
-            <div class="text-6xl font-black text-white mb-2" id="player-current-bid">0 €</div>
-            <p class="text-lg text-yellow-400 mb-8">Por: <span id="player-current-bidder">Nadie</span></p>
+            <div id="outbid-banner" class="outbid-banner w-full">¡Te han superado!</div>
+
+            <div class="flex items-center justify-between w-full mb-1">
+                <p class="text-slate-300 text-sm">Puja más alta</p>
+                <div id="player-timer" class="timer-ring text-3xl">--</div>
+            </div>
+            <div class="font-display text-6xl leading-none text-white mb-1" id="player-current-bid">0 €</div>
+            <p class="text-lg text-yellow-300 mb-4">Por: <span id="player-current-bidder">Nadie</span></p>
 
             <input type="number" id="player-bid-input" placeholder="0"
-                class="w-full text-center bg-slate-700 text-white text-5xl py-4 rounded-2xl mb-6 font-black focus:outline-none focus:ring-4 focus:ring-green-400"
+                class="w-full text-center bg-black/40 text-white text-5xl py-3 rounded-2xl mb-3 font-black focus:outline-none focus:ring-4 focus:ring-emerald-400"
                 pattern="[0-9]*" inputmode="numeric">
 
+            <div class="flex gap-2 w-full mb-3">
+                <button class="chip" onclick="quickBid(25)">+25</button>
+                <button class="chip" onclick="quickBid(50)">+50</button>
+                <button class="chip" onclick="quickBid(100)">+100</button>
+                <button class="chip" onclick="quickBid(250)">+250</button>
+                <button class="chip" onclick="fillMaxBid()">MÁX</button>
+            </div>
+
             <button onclick="placeBid()" id="btn-place-bid"
-                class="w-full bg-green-600 active:bg-green-700 text-white font-black py-6 rounded-2xl text-3xl shadow-[0_8px_0_rgb(22,101,52)] active:shadow-[0_0px_0_rgb(22,101,52)] active:translate-y-2 transition-all">
+                class="btn-show btn-pink w-full rounded-2xl py-5 text-3xl font-black">
                 ¡APOSTAR!
             </button>
-            <p id="player-error-msg" class="text-red-400 font-bold mt-4 opacity-0 transition-opacity">Error</p>
+            <p id="player-error-msg" class="text-red-400 font-bold mt-3 opacity-0 transition-opacity min-h-[1.5rem]">Error</p>
         </div>
     </div>
 
-    <!-- Firebase y Lógica -->
     <script type="module">
         import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
         import { getAuth, signInAnonymously, onAuthStateChanged, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
         import { getFirestore, doc, setDoc, getDoc, onSnapshot, updateDoc } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
 
-        // CONFIGURACIÓN DE FIREBASE
         let firebaseConfig = {
             apiKey: "AIzaSyCqvG0LiYVzLgDuohb-xXsclhPV3tlqiAI",
             authDomain: "trag-a3b71.firebaseapp.com",
@@ -313,7 +677,12 @@
         const db = getFirestore(app);
         const appId = typeof __app_id !== 'undefined' ? __app_id : '1:110279970799:web:77c75b7602c4ae6788301a';
 
-        // VARIABLES GLOBALES
+        const TOTAL_ROUNDS = 15;
+        const START_BALANCE = 10000;
+        const BET_SECONDS = 25;
+        const ANTI_SNIPE_MS = 8000;
+        const PALETTE = ['#ff6b6b', '#ffd93d', '#6bcb77', '#4d96ff', '#c77dff', '#ff9f1c', '#2de2e6', '#f72585'];
+
         let user = null;
         let isHost = false;
         let roomId = null;
@@ -321,29 +690,102 @@
         let roomData = null;
         let allBoxes = [];
         let hostTimerInterval = null;
+        let playerTimerInterval = null;
         let unsubscribeRoom = null;
         let lastLeaderboardHTML = "";
-        let lastStatus = ""; // Para SFX en jugador
-        let lastRevealedIndex = -1; // Para SFX en jugador
+        let lastStatus = "";
+        let lastRevealedIndex = -1;
+        let lastProductsKey = "";
+        let lastBidShown = -1;
+        let lastHighestUid = null;
+        let muted = false;
+        let particles = [];
+
+        const $ = (id) => document.getElementById(id);
+
+        function esc(s) {
+            return String(s ?? '').replace(/[&<>"']/g, c => ({
+                '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+            }[c]));
+        }
+
+        function prettyTitle(t) {
+            if (!t) return 'Artículo';
+            let s = String(t).split('|')[0].split(',')[0].trim();
+            if (s.length > 54) s = s.slice(0, 52) + '…';
+            return s;
+        }
+
+        function colorFor(id) {
+            let h = 0;
+            for (const c of String(id || '')) h = (h * 31 + c.charCodeAt(0)) >>> 0;
+            return PALETTE[h % PALETTE.length];
+        }
+
+        function money(n) {
+            const v = Number(n || 0);
+            return (Number.isInteger(v) ? v : v.toFixed(2)) + ' €';
+        }
 
         // ==========================================
-        // MOTOR DE EFECTOS DE SONIDO (Web Audio API)
+        // FX: confetti + sonido
         // ==========================================
+        const canvas = $('fx-canvas');
+        const ctx = canvas.getContext('2d');
+        function resizeCanvas() {
+            canvas.width = innerWidth;
+            canvas.height = innerHeight;
+        }
+        resizeCanvas();
+        addEventListener('resize', resizeCanvas);
+
+        function burstConfetti(n = 90) {
+            for (let i = 0; i < n; i++) {
+                particles.push({
+                    x: canvas.width / 2,
+                    y: canvas.height * 0.35,
+                    vx: (Math.random() - 0.5) * 16,
+                    vy: Math.random() * -14 - 4,
+                    g: 0.28,
+                    s: 6 + Math.random() * 8,
+                    life: 80 + Math.random() * 40,
+                    c: PALETTE[i % PALETTE.length]
+                });
+            }
+        }
+
+        (function tickFx() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            particles = particles.filter(p => p.life > 0);
+            for (const p of particles) {
+                p.vy += p.g;
+                p.x += p.vx;
+                p.y += p.vy;
+                p.life--;
+                ctx.globalAlpha = Math.max(0, p.life / 80);
+                ctx.fillStyle = p.c;
+                ctx.fillRect(p.x, p.y, p.s, p.s * 0.6);
+            }
+            ctx.globalAlpha = 1;
+            requestAnimationFrame(tickFx);
+        })();
+
         let audioCtx = null;
         window.initAudio = () => {
-            if (!audioCtx) {
-                audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-            }
-            if (audioCtx.state === 'suspended') {
-                audioCtx.resume();
-            }
+            if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+            if (audioCtx.state === 'suspended') audioCtx.resume();
+        };
+        window.toggleMute = () => {
+            muted = !muted;
+            $('mute-btn').innerText = muted ? '🔇' : '🔊';
+            initAudio();
         };
 
         const sfx = {
             playTone: (freq, type, duration, vol = 0.1) => {
-                if (!audioCtx) return;
-                let osc = audioCtx.createOscillator();
-                let gain = audioCtx.createGain();
+                if (!audioCtx || muted) return;
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
                 osc.type = type;
                 osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
                 gain.gain.setValueAtTime(vol, audioCtx.currentTime);
@@ -354,18 +796,16 @@
                 osc.stop(audioCtx.currentTime + duration);
             },
             click: () => sfx.playTone(600, 'sine', 0.1, 0.05),
-            bid: () => { sfx.playTone(800, 'square', 0.1, 0.05); setTimeout(() => sfx.playTone(1200, 'square', 0.15, 0.05), 100); },
-            reveal: () => { sfx.playTone(400, 'sine', 0.2, 0.1); setTimeout(() => sfx.playTone(800, 'sine', 0.3, 0.1), 150); },
+            bid: () => { sfx.playTone(800, 'square', 0.1, 0.05); setTimeout(() => sfx.playTone(1200, 'square', 0.15, 0.05), 80); },
+            reveal: () => { sfx.playTone(400, 'sine', 0.2, 0.1); setTimeout(() => sfx.playTone(800, 'sine', 0.3, 0.1), 140); },
+            mystery: () => { sfx.playTone(180, 'triangle', 0.35, 0.12); setTimeout(() => sfx.playTone(90, 'sawtooth', 0.4, 0.08), 180); },
             tick: () => sfx.playTone(1000, 'square', 0.05, 0.02),
             alarm: () => sfx.playTone(300, 'sawtooth', 0.2, 0.05),
             sold: () => { sfx.playTone(200, 'square', 0.2, 0.1); setTimeout(() => sfx.playTone(100, 'sawtooth', 0.4, 0.15), 100); },
-            error: () => { sfx.playTone(200, 'sawtooth', 0.2, 0.1); setTimeout(() => sfx.playTone(150, 'sawtooth', 0.3, 0.1), 200); },
-            win: () => {
-                [440, 554, 659, 880, 1108].forEach((f, i) => setTimeout(() => sfx.playTone(f, 'sine', 0.4, 0.1), i * 150));
-            }
+            error: () => { sfx.playTone(200, 'sawtooth', 0.2, 0.1); setTimeout(() => sfx.playTone(150, 'sawtooth', 0.3, 0.1), 180); },
+            win: () => { [440, 554, 659, 880, 1108].forEach((f, i) => setTimeout(() => sfx.playTone(f, 'sine', 0.4, 0.1), i * 140)); }
         };
 
-        // AUTHENTICATION (RULE 3)
         const initAuth = async () => {
             if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
                 await signInWithCustomToken(auth, __initial_auth_token);
@@ -379,60 +819,51 @@
             if (user) checkUrlForRoom();
         });
 
-        // INIT RUTEO
         function showView(id) {
             document.querySelectorAll('.view-section').forEach(v => v.classList.remove('active-view'));
-            document.getElementById(id).classList.add('active-view');
+            $(id).classList.add('active-view');
         }
 
         function checkUrlForRoom() {
-            const urlParams = new URLSearchParams(window.location.search);
-            const r = urlParams.get('room');
+            const r = new URLSearchParams(location.search).get('room');
             if (r) {
                 roomId = r.toUpperCase();
-                document.getElementById('join-room-display').innerText = roomId;
+                $('join-room-display').innerText = roomId;
                 showView('view-player-join');
             } else {
                 showView('view-init');
             }
         }
 
-        // ==========================================
-        // UTILIDAD TTS MEJORADA (Promesas)
-        // ==========================================
         function speakAsync(text, interrupt = true) {
             return new Promise(resolve => {
-                if (!isHost || !text) return resolve();
-
-                if (interrupt) window.speechSynthesis.cancel();
-
-                let u = new SpeechSynthesisUtterance(text);
+                if (!isHost || !text || muted) return resolve();
+                if (interrupt) speechSynthesis.cancel();
+                const u = new SpeechSynthesisUtterance(text);
                 u.lang = 'es-ES';
-                let voices = window.speechSynthesis.getVoices();
-                let esVoice = voices.find(v => v.lang.startsWith('es'));
+                const esVoice = speechSynthesis.getVoices().find(v => v.lang.startsWith('es'));
                 if (esVoice) u.voice = esVoice;
-
-                let resolved = false;
-                let backupTimeout = setTimeout(() => {
-                    if (!resolved) { resolved = true; resolve(); }
-                }, text.length * 100 + 3000);
-
-                u.onend = () => {
-                    clearTimeout(backupTimeout);
-                    if (!resolved) { resolved = true; resolve(); }
-                };
-
-                u.onerror = () => {
-                    clearTimeout(backupTimeout);
-                    if (!resolved) { resolved = true; resolve(); }
-                };
-
-                window.speechSynthesis.speak(u);
+                let done = false;
+                const finish = () => { if (!done) { done = true; resolve(); } };
+                const backup = setTimeout(finish, text.length * 90 + 2800);
+                u.onend = () => { clearTimeout(backup); finish(); };
+                u.onerror = () => { clearTimeout(backup); finish(); };
+                speechSynthesis.speak(u);
             });
         }
 
+        function mysteryCrateHTML(big = true) {
+            if (big) {
+                return `<div class="mystery-crate" aria-label="Objeto misterioso">
+                    <div class="ribbon-h"></div>
+                    <span class="q">?</span>
+                </div>`;
+            }
+            return `<div class="mystery-mini" aria-label="Objeto misterioso"><span>?</span></div>`;
+        }
+
         // ==========================================
-        // LÓGICA DEL HOST (PRESENTADOR TV)
+        // HOST
         // ==========================================
         window.initHost = async () => {
             if (!user) return;
@@ -451,84 +882,92 @@
                 currentBid: 0,
                 highestBidder: null,
                 timerEnds: 0,
-                revealedIndex: -1
+                revealedIndex: -1,
+                lastRound: null
             });
 
-            document.getElementById('host-room-code').innerText = roomId;
-            const joinUrl = window.location.origin + window.location.pathname + "?room=" + roomId;
-            document.getElementById('qr-code-img').src = `https://api.qrserver.com/v1/create-qr-code/?size=300x300&data=${encodeURIComponent(joinUrl)}`;
-
+            $('host-room-code').innerText = roomId;
+            const joinUrl = location.origin + location.pathname + "?room=" + roomId;
+            $('qr-code-img').src = `https://api.qrserver.com/v1/create-qr-code/?size=300x300&data=${encodeURIComponent(joinUrl)}`;
             showView('view-host-lobby');
 
             unsubscribeRoom = onSnapshot(roomRef, (docSnap) => {
-                if (docSnap.exists()) {
-                    roomData = docSnap.data();
-                    if (roomData.boxes && typeof roomData.boxes === 'string') {
-                        roomData.boxes = JSON.parse(roomData.boxes);
-                    }
-                    updateHostLobby();
-                    updateHostGameUI();
+                if (!docSnap.exists()) return;
+                roomData = docSnap.data();
+                if (roomData.boxes && typeof roomData.boxes === 'string') {
+                    roomData.boxes = JSON.parse(roomData.boxes);
                 }
-            }, (error) => { console.error("Error onSnapshot:", error); });
+                updateHostLobby();
+                updateHostGameUI();
+            }, (error) => console.error("Error onSnapshot:", error));
         };
+
+        async function loadProducts() {
+            const urls = ['products.json', 'https://logise1.github.io/static/products.json'];
+            for (const url of urls) {
+                try {
+                    const res = await fetch(url);
+                    if (!res.ok) continue;
+                    const data = await res.json();
+                    if (data && Array.isArray(data.products)) return data.products;
+                } catch (e) { }
+            }
+            throw new Error('No products');
+        }
 
         async function prepareBoxes() {
             try {
-                const res = await fetch('https://logise1.github.io/static/products.json');
-                const data = await res.json();
-
-                // Agrupar por categorías
-                let categories = {};
-                data.products.forEach(p => {
-                    if (typeof p.price === 'number' && p.price > 10 && p.price <= 1200) {
-                        let cat = p.category || 'Varios';
-                        if (!categories[cat]) categories[cat] = [];
-                        categories[cat].push(p);
-                    }
+                const products = await loadProducts();
+                const categories = {};
+                products.forEach(p => {
+                    if (typeof p.price !== 'number' || p.price < 12 || p.price > 1200) return;
+                    if (!p.image || !p.title) return;
+                    const cat = p.category || 'Varios';
+                    if (!categories[cat]) categories[cat] = [];
+                    categories[cat].push(p);
                 });
 
-                // Quedarnos solo con las categorías que tengan al menos 3 productos
-                let validCats = Object.keys(categories).filter(c => categories[c].length >= 3);
-
+                const validCats = Object.keys(categories).filter(c => categories[c].length >= 3);
                 allBoxes = [];
-                for (let i = 0; i < 15; i++) {
-                    let cat = validCats[Math.floor(Math.random() * validCats.length)];
-                    let prods = [...categories[cat]].sort(() => 0.5 - Math.random());
 
-                    let box = [];
+                for (let i = 0; i < TOTAL_ROUNDS; i++) {
+                    const cat = validCats[Math.floor(Math.random() * validCats.length)];
+                    const prods = [...categories[cat]].sort(() => 0.5 - Math.random());
+                    const box = [];
                     let sum = 0;
                     for (let j = 0; j < 3; j++) {
-                        let p = prods.pop() || categories[validCats[0]][j]; // fallback por seguridad
-
-                        // Control de máximo
+                        let p = prods.pop() || categories[validCats[0]][j];
                         if (sum + p.price > 3000) {
-                            let altIdx = prods.findIndex(x => sum + x.price <= 3000);
+                            const altIdx = prods.findIndex(x => sum + x.price <= 3000);
                             if (altIdx !== -1) p = prods.splice(altIdx, 1)[0];
                         }
                         sum += p.price;
-                        box.push({ title: p.title, price: p.price, image: p.image, isMystery: false });
+                        box.push({
+                            title: prettyTitle(p.title),
+                            price: p.price,
+                            image: p.image,
+                            isMystery: false
+                        });
                     }
 
-                    // A partir de la ronda 6, misterioso
-                    if (i >= 5) {
-                        let maxIdx = 0;
-                        for (let j = 1; j < 3; j++) {
-                            if (box[j].price > box[maxIdx].price) maxIdx = j;
-                        }
-                        box[maxIdx].isMystery = true;
+                    const mysteryCount = i >= 10 ? 2 : (i >= 5 ? 1 : 0);
+                    if (mysteryCount) {
+                        [...box.keys()]
+                            .sort((a, b) => box[b].price - box[a].price)
+                            .slice(0, mysteryCount)
+                            .forEach(idx => { box[idx].isMystery = true; });
                     }
                     allBoxes.push({ category: cat, items: box });
                 }
             } catch (e) {
                 console.error("Error cargando productos:", e);
-                // Fallback de 15 rondas si falla el fetch
-                for (let i = 0; i < 15; i++) {
+                for (let i = 0; i < TOTAL_ROUNDS; i++) {
                     allBoxes.push({
-                        category: "Emergencia",
+                        category: "Sorpresa",
                         items: [
-                            { title: "Reloj Clásico", price: 200, image: "https://via.placeholder.com/300?text=Reloj", isMystery: false },
-                            { title: "Auriculares Pro", price: 150, image: "https://via.placeholder.com/300?text=Audio", isMystery: false },
-                            { title: "Móvil Plus", price: 800, image: "https://via.placeholder.com/300?text=Movil", isMystery: i >= 5 }
+                            { title: "Reloj clásico", price: 200, image: "", isMystery: false },
+                            { title: "Auriculares pro", price: 150, image: "", isMystery: false },
+                            { title: "Móvil plus", price: 800, image: "", isMystery: i >= 5 }
                         ]
                     });
                 }
@@ -536,34 +975,44 @@
         }
 
         function updateHostLobby() {
-            if (roomData.status !== 'lobby') return;
-            const pList = document.getElementById('lobby-player-list');
+            if (!roomData || roomData.status !== 'lobby') return;
+            const pList = $('lobby-player-list');
             pList.innerHTML = '';
             let count = 0;
-            for (let uid in roomData.players) {
+            for (const uid in roomData.players) {
                 count++;
-                let li = document.createElement('li');
-                li.className = "flex items-center gap-3";
-                li.innerHTML = `<span class="w-4 h-4 bg-green-400 rounded-full animate-pulse"></span> ${roomData.players[uid].name}`;
+                const li = document.createElement('li');
+                li.className = "flex items-center gap-3 font-bold";
+                li.innerHTML = `<span class="w-4 h-4 rounded-full" style="background:${colorFor(uid)};box-shadow:0 0 10px ${colorFor(uid)}"></span> ${esc(roomData.players[uid].name)}`;
                 pList.appendChild(li);
             }
-            document.getElementById('lobby-player-count').innerText = count;
-            document.getElementById('btn-start-game').disabled = count === 0;
+            $('lobby-player-count').innerText = count;
+            $('btn-start-game').disabled = count === 0;
         }
 
         window.startHostGame = async () => {
             initAudio(); sfx.click();
-            window.speechSynthesis.speak(new SpeechSynthesisUtterance(''));
+            speechSynthesis.speak(new SpeechSynthesisUtterance(''));
             showView('view-host-game');
             startRound(0);
         };
 
+        function hideOverlays() {
+            $('sold-overlay').classList.remove('show');
+            $('result-overlay').classList.remove('show');
+            $('finish-overlay').classList.remove('show');
+        }
+
         async function startRound(roundIdx) {
-            // Aumentado a 15 rondas
-            if (roundIdx >= 15) {
+            hideOverlays();
+            lastProductsKey = "";
+            lastBidSpoken = 0;
+
+            if (roundIdx >= TOTAL_ROUNDS) {
                 sfx.win();
+                burstConfetti(140);
                 await updateDoc(roomRef, { status: 'finished' });
-                await speakAsync("¡El juego ha terminado! Vamos a ver la clasificación final.", true);
+                await speakAsync("¡Se acabó el concurso! Vamos a coronar al campeón.", true);
                 return;
             }
 
@@ -576,39 +1025,42 @@
                 timerEnds: 0
             });
 
-            let currentBoxData = allBoxes[roundIdx];
-            let boxItems = currentBoxData.items;
-            let categoryName = currentBoxData.category;
+            const currentBoxData = allBoxes[roundIdx];
+            const boxItems = currentBoxData.items;
+            const categoryName = currentBoxData.category;
+            const mysteryN = boxItems.filter(p => p.isMystery).length;
 
-            await speakAsync(`¡Ronda ${roundIdx + 1}! La categoría de hoy es... ¡${categoryName}!`, true);
-            await new Promise(r => setTimeout(r, 800));
+            await speakAsync(`¡Ronda ${roundIdx + 1}! La categoría es... ¡${categoryName}!`, true);
+            await new Promise(r => setTimeout(r, 500));
 
-            // Revelar poco a poco con sonido
             for (let i = 0; i < 3; i++) {
                 await updateDoc(roomRef, { revealedIndex: i });
-                sfx.reveal();
-                let p = boxItems[i];
-                let textToSpeak = p.isMystery ? "Un objeto misterioso de gran valor." : p.title.split('|')[0].substring(0, 50);
-                await speakAsync(textToSpeak, true);
-                await new Promise(r => setTimeout(r, 800)); // Pausa dramática
+                const p = boxItems[i];
+                if (p.isMystery) {
+                    sfx.mystery();
+                    await speakAsync("Y un objeto misterioso. No se ve nada. Nadie sabe lo que es.", true);
+                } else {
+                    sfx.reveal();
+                    await speakAsync(p.title, true);
+                }
+                await new Promise(r => setTimeout(r, 550));
             }
 
-            await speakAsync("¡Abran los móviles y prepárense para apostar!", true);
-            await new Promise(r => setTimeout(r, 1000));
-
+            const extra = mysteryN ? ` Cuidado: hay ${mysteryN === 1 ? 'una caja misteriosa' : 'dos cajas misteriosas'} que no se ve.` : '';
+            await speakAsync("¡Móviles listos, a pujar!" + extra, true);
+            await new Promise(r => setTimeout(r, 700));
             startBettingPhase();
         }
 
         async function startBettingPhase() {
-            sfx.playTone(600, 'sine', 0.5, 0.2); // Campana de inicio
-            await speakAsync("¡Empieza la puja! Tienen 20 segundos.", true);
+            sfx.playTone(660, 'sine', 0.45, 0.18);
+            await speakAsync("¡Empieza la puja! Tienen veinticinco segundos.", true);
             await updateDoc(roomRef, {
                 status: 'betting',
-                timerEnds: Date.now() + 20000
+                timerEnds: Date.now() + BET_SECONDS * 1000
             });
-
             if (hostTimerInterval) clearInterval(hostTimerInterval);
-            hostTimerInterval = setInterval(hostLoop, 500);
+            hostTimerInterval = setInterval(hostLoop, 200);
         }
 
         let lastBidSpoken = 0;
@@ -619,23 +1071,27 @@
 
             if (roomData.currentBid > lastBidSpoken && roomData.highestBidder) {
                 lastBidSpoken = roomData.currentBid;
-                let pname = roomData.players[roomData.highestBidder].name;
+                const pname = roomData.players[roomData.highestBidder]?.name || '';
                 speakAsync(`¡${pname} ofrece ${lastBidSpoken}!`, true);
             }
 
-            let timeLeft = roomData.timerEnds - Date.now();
-            let percent = Math.max(0, (timeLeft / 20000) * 100);
-            document.getElementById('timer-bar').style.width = percent + '%';
+            const timeLeft = roomData.timerEnds - Date.now();
+            const percent = Math.max(0, (timeLeft / (BET_SECONDS * 1000)) * 100);
+            $('timer-bar').style.width = percent + '%';
+            const secLeft = Math.max(0, Math.ceil(timeLeft / 1000));
+            const secEl = $('host-timer-sec');
+            secEl.innerText = secLeft;
+            secEl.classList.toggle('danger', secLeft <= 5 && timeLeft > 0);
 
-            let secLeft = Math.floor(timeLeft / 1000);
             if (secLeft !== lastSecLeft && timeLeft > 0) {
                 lastSecLeft = secLeft;
                 if (secLeft <= 5) sfx.alarm();
                 else sfx.tick();
             }
 
-            if (percent < 25) document.getElementById('timer-bar').classList.replace('bg-yellow-400', 'bg-red-500');
-            else document.getElementById('timer-bar').classList.replace('bg-red-500', 'bg-yellow-400');
+            $('timer-bar').style.background = percent < 25
+                ? 'linear-gradient(90deg,#ff2d6a,#ff7a3d)'
+                : 'linear-gradient(90deg,#ffd24d,#ffe789)';
 
             if (timeLeft <= 0) {
                 clearInterval(hostTimerInterval);
@@ -644,172 +1100,208 @@
         }
 
         async function resolveBetting() {
-            sfx.sold(); // Sonido de martillo
-            let winUid = roomData.highestBidder;
-            let winBid = roomData.currentBid;
+            sfx.sold();
+            const winUid = roomData.highestBidder;
+            const winBid = roomData.currentBid;
+            const stamp = $('sold-overlay');
+            stamp.classList.add('show');
 
             if (!winUid) {
+                $('sold-text').innerText = 'Nadie se atrevió. La caja se queda.';
                 await speakAsync("El tiempo se ha agotado. Nadie se lleva la caja.", true);
-                await updateDoc(roomRef, { status: 'sold' });
-                setTimeout(() => startRound(roomData.round + 1), 5000);
+                await updateDoc(roomRef, { status: 'sold', highestBidder: null });
+                setTimeout(() => { stamp.classList.remove('show'); startRound(roomData.round + 1); }, 4200);
                 return;
             }
 
-            let winnerName = roomData.players[winUid].name;
-            await speakAsync(`A la de una... A la de dos... ¡Vendido a ${winnerName} por ${winBid} euros!`, true);
+            const winnerName = roomData.players[winUid].name;
+            $('sold-text').innerText = `${winnerName} se la lleva por ${winBid} €`;
+            await speakAsync(`A la de una... a la de dos... ¡Vendido a ${winnerName} por ${winBid} euros!`, true);
 
-            // Descontar dinero apostado
-            let newBalance = roomData.players[winUid].balance - winBid;
+            const newBalance = Number((roomData.players[winUid].balance - winBid).toFixed(2));
             await updateDoc(roomRef, {
                 status: 'sold',
                 [`players.${winUid}.balance`]: newBalance
             });
 
-            await new Promise(r => setTimeout(r, 2000));
+            await new Promise(r => setTimeout(r, 1600));
+            stamp.classList.remove('show');
             revealValuesPhase(winUid);
         }
 
         async function revealValuesPhase(winUid) {
             await updateDoc(roomRef, { status: 'reveal_values', revealedIndex: -1 });
-            let boxItems = roomData.boxes[roomData.round].items;
+            const boxItems = roomData.boxes[roomData.round].items;
 
             for (let i = 0; i < 3; i++) {
-                await new Promise(r => setTimeout(r, 1000));
+                await new Promise(r => setTimeout(r, 800));
                 await updateDoc(roomRef, { revealedIndex: i });
-                sfx.reveal();
-                let p = boxItems[i];
+                const p = boxItems[i];
                 if (p.isMystery) {
-                    await speakAsync(`El objeto misterioso era... ¡${p.title.split('|')[0].substring(0, 30)}! Con un valor de ${p.price} euros.`, true);
+                    sfx.mystery();
+                    await speakAsync(`El misterio era... ¡${p.title}! Vale ${p.price} euros.`, true);
                 } else {
+                    sfx.reveal();
                     await speakAsync(`El artículo ${i + 1} cuesta ${p.price} euros.`, true);
                 }
             }
 
-            // Sumar valor total
-            let totalValue = Number(boxItems.reduce((acc, p) => acc + p.price, 0).toFixed(2));
-            let newBalance = Number((roomData.players[winUid].balance + totalValue).toFixed(2));
+            const totalValue = Number(boxItems.reduce((acc, p) => acc + p.price, 0).toFixed(2));
+            const paid = roomData.currentBid;
+            const profit = Number((totalValue - paid).toFixed(2));
+            const newBalance = Number((roomData.players[winUid].balance + totalValue).toFixed(2));
+            const winnerName = roomData.players[winUid].name;
 
-            sfx.win(); // Sonido de éxito al sumar el dinero
-            await updateDoc(roomRef, { [`players.${winUid}.balance`]: newBalance });
-            await speakAsync(`¡El valor total de la caja es ${totalValue} euros! Que se suman a tu marcador.`, true);
+            sfx.win();
+            burstConfetti(profit >= 0 ? 110 : 40);
+            await updateDoc(roomRef, {
+                [`players.${winUid}.balance`]: newBalance,
+                lastRound: { winnerUid: winUid, winnerName, bid: paid, total: totalValue, profit }
+            });
 
-            await new Promise(r => setTimeout(r, 4000));
+            $('result-total').innerText = money(totalValue);
+            $('result-detail').innerHTML = profit >= 0
+                ? `${esc(winnerName)} pagó ${money(paid)} y <span class="profit-win">gana ${money(profit)}</span>`
+                : `${esc(winnerName)} pagó ${money(paid)} y <span class="profit-loss">pierde ${money(Math.abs(profit))}</span>`;
+            $('result-overlay').classList.add('show');
+
+            await speakAsync(
+                profit >= 0
+                    ? `¡La caja vale ${totalValue} euros! ${winnerName} gana ${profit} euros.`
+                    : `La caja vale ${totalValue} euros. ${winnerName} ha pagado de más.`,
+                true
+            );
+
+            await new Promise(r => setTimeout(r, 3200));
+            $('result-overlay').classList.remove('show');
             startRound(roomData.round + 1);
         }
 
-        function updateHostGameUI() {
-            if (roomData.status === 'lobby') return;
-
-            document.getElementById('host-round-num').innerText = roomData.round + 1;
-
-            let currentBoxData = roomData.boxes[roomData.round];
-            if (currentBoxData) {
-                document.getElementById('host-category-text').innerText = currentBoxData.category;
-            }
-
-            // Status text
-            const stMap = {
-                'reveal_items': '¡Atentos a los productos!',
-                'betting': '¡Pujad en vuestros móviles!',
-                'sold': '¡Adjudicado!',
-                'reveal_values': 'Revelando precios reales...',
-                'finished': '¡Partida Terminada!'
-            };
-            document.getElementById('host-status-text').innerText = stMap[roomData.status] || '';
-
-            // Bid info
-            document.getElementById('host-highest-bid').innerText = roomData.currentBid + ' €';
-            if (roomData.highestBidder) {
-                document.getElementById('host-highest-bidder').innerText = roomData.players[roomData.highestBidder].name;
-            } else {
-                document.getElementById('host-highest-bidder').innerText = 'Nadie';
-            }
-
-            // Products rendering
-            const ctn = document.getElementById('host-products-container');
+        function renderHostProducts() {
+            const ctn = $('host-products-container');
             ctn.innerHTML = '';
+            const currentBoxData = roomData.boxes?.[roomData.round];
+            if (!currentBoxData?.items) return;
 
-            if (currentBoxData && currentBoxData.items) {
-                currentBoxData.items.forEach((p, idx) => {
-                    let isRevealPhase = roomData.status === 'reveal_items';
-                    let isRevValsPhase = roomData.status === 'reveal_values';
+            const isRevealPhase = roomData.status === 'reveal_items';
+            const isRevValsPhase = roomData.status === 'reveal_values';
 
-                    if (isRevealPhase && idx > roomData.revealedIndex) {
-                        ctn.innerHTML += `
-                            <div class="bg-slate-800 p-4 rounded-2xl flex flex-col items-center justify-center border-2 border-dashed border-slate-600 transition-all duration-500 h-full min-h-[250px] opacity-60">
-                                <span class="text-6xl text-slate-600">?</span>
-                            </div>`;
-                        return;
-                    }
+            currentBoxData.items.forEach((p, idx) => {
+                if (isRevealPhase && idx > roomData.revealedIndex) {
+                    ctn.innerHTML += `<div class="card-product slot-empty items-center justify-center min-h-[220px]">
+                        <span class="font-display text-6xl text-white/15">?</span>
+                    </div>`;
+                    return;
+                }
 
-                    let popClass = (isRevealPhase && idx === roomData.revealedIndex) ? 'animate-popIn' : '';
+                const popClass = (isRevealPhase && idx === roomData.revealedIndex) ? 'animate-popIn' : '';
+                const isRev = isRevValsPhase && roomData.revealedIndex >= idx;
+                const stillMystery = p.isMystery && !isRev;
+                const showPrice = isRev
+                    ? `<p class="font-display text-4xl text-emerald-400 mt-3">${esc(money(p.price))}</p>`
+                    : `<p class="font-display text-4xl text-white/25 mt-3">??? €</p>`;
+                const showTitle = stillMystery
+                    ? '<span class="text-yellow-300">Caja misteriosa</span>'
+                    : esc(prettyTitle(p.title));
 
-                    let isRev = isRevValsPhase && roomData.revealedIndex >= idx;
-                    let showPrice = isRev ? `<p class="text-3xl font-black text-green-400 mt-4">${p.price} €</p>` : `<p class="text-3xl font-black text-slate-500 mt-4">??? €</p>`;
-                    let showTitle = (p.isMystery && !isRev) ? "???" : p.title.split('|')[0].substring(0, 60) + "...";
+                let imgHTML;
+                if (stillMystery) {
+                    imgHTML = mysteryCrateHTML(true);
+                } else if (p.image) {
+                    imgHTML = `<img src="${esc(p.image)}" alt="" class="product-image shadow-md" onerror="this.style.display='none'">`;
+                } else {
+                    imgHTML = `<div class="product-image flex items-center justify-center text-slate-400">Sin foto</div>`;
+                }
 
-                    let imgHTML = '';
-                    if (p.isMystery && !isRev) {
-                        imgHTML = `
-                        <div class="mystery-wrapper shadow-lg">
-                            <img src="${p.image}" class="mystery-normal" onerror="this.src='https://via.placeholder.com/300'">
-                            <img src="${p.image}" class="mystery-mask" onerror="this.src='https://via.placeholder.com/300'">
-                            <div class="mystery-overlay drop-shadow-xl">?</div>
-                        </div>`;
-                    } else {
-                        imgHTML = `<img src="${p.image}" class="product-image shadow-md" onerror="this.src='https://via.placeholder.com/300'">`;
-                    }
+                ctn.innerHTML += `
+                    <div class="card-product ${isRev ? 'revealed' : ''} ${stillMystery ? 'mystery-card' : ''} ${popClass}">
+                        ${imgHTML}
+                        <h3 class="text-base font-bold text-center mt-3 h-12 overflow-hidden leading-tight">${showTitle}</h3>
+                        ${showPrice}
+                    </div>`;
+            });
+        }
 
-                    ctn.innerHTML += `
-                        <div class="bg-slate-700 p-4 rounded-2xl flex flex-col items-center border ${isRev ? 'border-green-400 shadow-[0_0_15px_rgba(74,222,128,0.5)]' : 'border-slate-600'} transition-all duration-500 ${popClass}">
-                            ${imgHTML}
-                            <h3 class="text-lg font-bold text-center mt-4 h-14 overflow-hidden">${showTitle}</h3>
-                            ${showPrice}
-                        </div>
-                    `;
-                });
+        function updateHostGameUI() {
+            if (!roomData || roomData.status === 'lobby') return;
+
+            $('host-round-num').innerText = roomData.round + 1;
+            const currentBoxData = roomData.boxes?.[roomData.round];
+            if (currentBoxData) $('host-category-text').innerText = currentBoxData.category;
+
+            const stMap = {
+                reveal_items: '¡Atentos a la caja!',
+                betting: '¡Pujad en el móvil!',
+                sold: '¡Adjudicado!',
+                reveal_values: 'Revelando precios...',
+                finished: '¡Fin del concurso!'
+            };
+            $('host-status-text').innerText = stMap[roomData.status] || '';
+
+            const bidEl = $('host-highest-bid');
+            const bidText = money(roomData.currentBid);
+            if (bidEl.innerText !== bidText) {
+                bidEl.innerText = bidText;
+                bidEl.classList.remove('bid-pop');
+                void bidEl.offsetWidth;
+                bidEl.classList.add('bid-pop');
+            }
+            $('host-highest-bidder').innerText = roomData.highestBidder
+                ? roomData.players[roomData.highestBidder]?.name || 'Nadie'
+                : 'Nadie';
+
+            const productsKey = [roomData.status, roomData.round, roomData.revealedIndex].join('|');
+            if (productsKey !== lastProductsKey) {
+                lastProductsKey = productsKey;
+                renderHostProducts();
             }
 
-            // Leaderboard
-            const lb = document.getElementById('host-leaderboard');
-            let arr = Object.keys(roomData.players).map(uid => roomData.players[uid]);
+            const lb = $('host-leaderboard');
+            const arr = Object.keys(roomData.players || {}).map(uid => ({ uid, ...roomData.players[uid] }));
             arr.sort((a, b) => b.balance - a.balance);
 
             let newLbHTML = '';
             arr.forEach((p, i) => {
-                let isWinner = roomData.status === 'finished' && i === 0;
+                const isWinner = roomData.status === 'finished' && i === 0;
+                const medal = i === 0 ? '🥇' : i === 1 ? '🥈' : i === 2 ? '🥉' : `${i + 1}.`;
                 newLbHTML += `
-                    <div class="lb-item bg-slate-700 p-3 rounded-xl flex flex-col justify-center min-h-[60px] ${isWinner ? 'border-2 border-yellow-400 bg-yellow-900/50 scale-105' : ''}" style="animation-delay: ${i * 0.15}s">
-                        <div class="flex justify-between items-center">
-                            <span class="font-bold text-lg">${i + 1}. ${p.name}</span>
-                            <span class="text-green-400 font-black text-xl">${p.balance} €</span>
+                    <div class="lb-item glass p-3 rounded-2xl ${isWinner ? 'leader-me' : ''}" style="animation-delay:${i * 0.12}s;border-left:4px solid ${colorFor(p.uid)}">
+                        <div class="flex justify-between items-center gap-2">
+                            <span class="font-bold truncate">${medal} ${esc(p.name)}</span>
+                            <span class="text-emerald-400 font-black whitespace-nowrap">${esc(money(p.balance))}</span>
                         </div>
-                    </div>
-                `;
+                    </div>`;
             });
-
             if (lastLeaderboardHTML !== newLbHTML) {
                 lb.innerHTML = newLbHTML;
                 lastLeaderboardHTML = newLbHTML;
             }
+
+            if (roomData.status === 'finished') {
+                const podium = arr.slice(0, 3);
+                const html = (podium[1] ? `<div class="podium-step p2 rounded-t-2xl"><div class="text-2xl">🥈</div><div class="font-black">${esc(podium[1].name)}</div><div class="text-sm">${esc(money(podium[1].balance))}</div></div>` : '')
+                    + (podium[0] ? `<div class="podium-step p1 rounded-t-2xl"><div class="text-3xl">🥇</div><div class="font-black text-xl">${esc(podium[0].name)}</div><div>${esc(money(podium[0].balance))}</div></div>` : '')
+                    + (podium[2] ? `<div class="podium-step p3 rounded-t-2xl"><div class="text-2xl">🥉</div><div class="font-black">${esc(podium[2].name)}</div><div class="text-sm">${esc(money(podium[2].balance))}</div></div>` : '');
+                $('finish-winner').innerText = podium[0]?.name || 'Nadie';
+                $('finish-podium').innerHTML = html;
+                $('finish-overlay').classList.add('show');
+            }
         }
 
         // ==========================================
-        // LÓGICA DEL JUGADOR (MÓVIL)
+        // JUGADOR
         // ==========================================
         window.checkManualJoin = () => {
             initAudio(); sfx.click();
-            let code = document.getElementById('manual-room-id').value.trim().toUpperCase();
-            if (code.length === 4) {
-                window.location.href = window.location.pathname + "?room=" + code;
-            }
+            const code = $('manual-room-id').value.trim().toUpperCase();
+            if (code.length === 4) location.href = location.pathname + "?room=" + code;
         };
 
         window.joinGame = async () => {
             initAudio(); sfx.click();
             if (!user) return;
-            const name = document.getElementById('player-name-input').value.trim();
-            if (!name) { alert("Pon un nombre"); return; }
+            const name = $('player-name-input').value.trim();
+            if (!name) { alert("Pon un nombre para entrar"); return; }
 
             try { await document.documentElement.requestFullscreen(); } catch (e) { }
             try { await navigator.wakeLock.request('screen'); } catch (e) { }
@@ -817,142 +1309,189 @@
             window.onpopstate = function () { history.go(1); };
 
             roomRef = doc(db, 'artifacts', appId, 'public', 'data', 'rooms', roomId);
-            let docSnap = await getDoc(roomRef);
+            const docSnap = await getDoc(roomRef);
             if (!docSnap.exists()) {
-                alert("La sala no existe");
+                alert("Esa sala no existe. Revisa el código.");
                 return;
             }
 
             await updateDoc(roomRef, {
-                [`players.${user.uid}`]: { name: name, balance: 10000 }
+                [`players.${user.uid}`]: { name, balance: START_BALANCE }
             });
 
-            document.getElementById('player-my-name').innerText = name;
+            $('player-my-name').innerText = name;
             showView('view-player-game');
 
             unsubscribeRoom = onSnapshot(roomRef, (snap) => {
-                if (snap.exists()) {
-                    roomData = snap.data();
-                    if (roomData.boxes && typeof roomData.boxes === 'string') {
-                        roomData.boxes = JSON.parse(roomData.boxes);
-                    }
-                    updatePlayerUI();
+                if (!snap.exists()) return;
+                roomData = snap.data();
+                if (roomData.boxes && typeof roomData.boxes === 'string') {
+                    roomData.boxes = JSON.parse(roomData.boxes);
                 }
+                updatePlayerUI();
             }, (err) => console.error(err));
         };
 
-        function updatePlayerUI() {
-            if (!roomData || !roomData.players[user.uid]) return;
+        function startPlayerTimer() {
+            if (playerTimerInterval) clearInterval(playerTimerInterval);
+            playerTimerInterval = setInterval(() => {
+                if (!roomData || roomData.status !== 'betting') return;
+                const left = Math.max(0, Math.ceil((roomData.timerEnds - Date.now()) / 1000));
+                const el = $('player-timer');
+                el.innerText = left;
+                el.classList.toggle('danger', left <= 5);
+            }, 200);
+        }
 
-            // SFX para cambios de estado en el móvil
+        function updatePlayerUI() {
+            if (!roomData || !roomData.players?.[user.uid]) return;
+
             if (lastStatus !== roomData.status) {
-                if (roomData.status === 'betting') sfx.click();
+                if (roomData.status === 'betting') { sfx.click(); startPlayerTimer(); }
                 if (roomData.status === 'sold') sfx.sold();
-                if (roomData.status === 'finished') sfx.win();
+                if (roomData.status === 'finished') { sfx.win(); burstConfetti(80); }
                 lastStatus = roomData.status;
             }
             if (roomData.status === 'reveal_items' && lastRevealedIndex !== roomData.revealedIndex) {
-                if (roomData.revealedIndex >= 0) sfx.reveal();
+                if (roomData.revealedIndex >= 0) {
+                    const item = roomData.boxes?.[roomData.round]?.items?.[roomData.revealedIndex];
+                    item?.isMystery ? sfx.mystery() : sfx.reveal();
+                }
                 lastRevealedIndex = roomData.revealedIndex;
             }
 
-            let myData = roomData.players[user.uid];
-            document.getElementById('player-my-balance').innerText = myData.balance + ' €';
+            const myData = roomData.players[user.uid];
+            $('player-my-balance').innerText = money(myData.balance);
+            $('player-current-bid').innerText = money(roomData.currentBid);
 
-            const statusMsg = document.getElementById('player-status-message');
-            const bidBtn = document.getElementById('btn-place-bid');
-            const input = document.getElementById('player-bid-input');
-
-            document.getElementById('player-current-bid').innerText = roomData.currentBid + ' €';
+            const bidderEl = $('player-current-bidder');
             if (roomData.highestBidder) {
-                let hname = roomData.players[roomData.highestBidder].name;
-                document.getElementById('player-current-bidder').innerText = hname + (roomData.highestBidder === user.uid ? " (TÚ)" : "");
-                if (roomData.highestBidder === user.uid) {
-                    document.getElementById('player-current-bidder').classList.replace('text-yellow-400', 'text-green-400');
-                } else {
-                    document.getElementById('player-current-bidder').classList.replace('text-green-400', 'text-yellow-400');
-                }
+                const hname = roomData.players[roomData.highestBidder]?.name || '';
+                const mine = roomData.highestBidder === user.uid;
+                bidderEl.innerText = hname + (mine ? " (TÚ)" : "");
+                bidderEl.style.color = mine ? '#4ade80' : '#ffd24d';
             } else {
-                document.getElementById('player-current-bidder').innerText = 'Nadie';
+                bidderEl.innerText = 'Nadie';
+                bidderEl.style.color = '#ffd24d';
             }
 
-            // Render mini box secuencial
-            const boxCnt = document.getElementById('player-box-items');
-            boxCnt.innerHTML = '';
+            if (roomData.status === 'betting' && lastHighestUid && lastHighestUid === user.uid && roomData.highestBidder !== user.uid) {
+                $('outbid-banner').classList.add('show');
+                document.getElementById('view-player-game').classList.remove('shake');
+                void document.getElementById('view-player-game').offsetWidth;
+                document.getElementById('view-player-game').classList.add('shake');
+                try { navigator.vibrate?.([80, 40, 80]); } catch (e) { }
+                sfx.alarm();
+                setTimeout(() => $('outbid-banner').classList.remove('show'), 1800);
+            }
+            lastHighestUid = roomData.highestBidder;
 
-            let currentBoxData = roomData.boxes[roomData.round];
-            if (currentBoxData && currentBoxData.items) {
+            const boxCnt = $('player-box-items');
+            boxCnt.innerHTML = '';
+            const currentBoxData = roomData.boxes?.[roomData.round];
+            $('player-cat-badge').innerText = currentBoxData?.category || '—';
+
+            if (currentBoxData?.items) {
                 currentBoxData.items.forEach((p, idx) => {
+                    const revealedNow = !(roomData.status === 'reveal_items' && idx > roomData.revealedIndex);
+                    const valuesOn = roomData.status === 'reveal_values' && roomData.revealedIndex >= idx;
+                    const stillMystery = p.isMystery && !valuesOn;
+
                     let imgHtml = '';
-                    if (roomData.status === 'reveal_items' && idx > roomData.revealedIndex) {
-                        imgHtml = `<div class="w-16 h-16 rounded border-2 border-slate-600 border-dashed opacity-50 flex items-center justify-center font-bold text-slate-500">?</div>`;
-                    } else if (p.isMystery) {
-                        imgHtml = `<div class="w-16 h-16 rounded overflow-hidden relative border border-slate-600">
-                            <img src="${p.image}" class="absolute inset-0 w-full h-full object-contain" style="filter: contrast(1000%) grayscale(100%);">
-                            <span class="absolute inset-0 flex items-center justify-center text-white font-bold text-2xl drop-shadow-md">?</span>
-                         </div>`;
+                    if (!revealedNow) {
+                        imgHtml = `<div class="w-[4.25rem] h-[4.25rem] rounded-xl border-2 border-dashed border-white/15 opacity-50 flex items-center justify-center font-display text-2xl text-white/30">?</div>`;
+                    } else if (stillMystery) {
+                        imgHtml = mysteryCrateHTML(false);
+                    } else if (p.image) {
+                        imgHtml = `<img src="${esc(p.image)}" alt="" class="w-[4.25rem] h-[4.25rem] rounded-xl object-contain bg-white border border-white/10 animate-popIn">`;
                     } else {
-                        imgHtml = `<img src="${p.image}" class="w-16 h-16 rounded object-contain bg-white border border-slate-600 animate-popIn">`;
+                        imgHtml = `<div class="w-[4.25rem] h-[4.25rem] rounded-xl bg-white/10"></div>`;
                     }
                     boxCnt.innerHTML += imgHtml;
                 });
             }
 
+            const statusMsg = $('player-status-message');
+            const bidBtn = $('btn-place-bid');
             if (roomData.status === 'betting') {
                 statusMsg.classList.add('hidden');
                 bidBtn.disabled = false;
-                bidBtn.classList.replace('opacity-50', 'opacity-100');
             } else {
                 statusMsg.classList.remove('hidden');
                 bidBtn.disabled = true;
-                bidBtn.classList.replace('opacity-100', 'opacity-50');
-
+                const lr = roomData.lastRound;
                 const msgs = {
-                    'lobby': 'Esperando a que empiece...',
-                    'reveal_items': '¡Mira a la tele! Descubriendo caja...',
-                    'sold': '¡Adjudicado!',
-                    'reveal_values': 'Descubriendo los precios reales...',
-                    'finished': 'Partida Finalizada. ¡Mira el ranking!'
+                    lobby: 'Esperando a que empiece el show...',
+                    reveal_items: '¡Mira la tele! Están abriendo la caja.',
+                    sold: roomData.highestBidder === user.uid ? '¡Te has llevado la caja!' : 'Otra persona se lleva esta caja.',
+                    reveal_values: lr && lr.winnerUid === user.uid
+                        ? (lr.profit >= 0 ? `¡Bien! La caja vale ${money(lr.total)}` : `La caja vale ${money(lr.total)}. Pagaste de más.`)
+                        : 'Descubriendo los precios reales...',
+                    finished: '¡Fin! Mira el podio en la tele.'
                 };
                 statusMsg.innerText = msgs[roomData.status] || '...';
             }
         }
 
+        window.quickBid = (extra) => {
+            if (!roomData || roomData.status !== 'betting') return;
+            $('player-bid-input').value = String((roomData.currentBid || 0) + extra);
+            placeBid();
+        };
+
+        window.fillMaxBid = () => {
+            if (!roomData || !user) return;
+            const bal = roomData.players[user.uid]?.balance || 0;
+            $('player-bid-input').value = String(Math.floor(bal));
+        };
+
         window.placeBid = async () => {
             initAudio();
             if (!roomData || roomData.status !== 'betting') return;
-            const input = document.getElementById('player-bid-input');
-            const val = parseInt(input.value);
-            const errMsg = document.getElementById('player-error-msg');
+            const input = $('player-bid-input');
+            const val = parseInt(input.value, 10);
+            const errMsg = $('player-error-msg');
 
             const showError = (msg) => {
-                sfx.error(); // Sonido de error
+                sfx.error();
                 errMsg.innerText = msg;
                 errMsg.classList.remove('opacity-0');
                 setTimeout(() => errMsg.classList.add('opacity-0'), 2000);
             };
 
             if (isNaN(val) || val <= roomData.currentBid) {
-                showError("¡Debes pujar más de " + roomData.currentBid + "€!");
+                showError("¡Tienes que pujar más de " + roomData.currentBid + "€!");
                 return;
             }
             if (val > roomData.players[user.uid].balance) {
-                showError("¡No tienes suficiente dinero!");
+                showError("¡No te llega el dinero!");
                 return;
             }
 
-            sfx.bid(); // Sonido de apuesta con éxito
+            const left = roomData.timerEnds - Date.now();
+            const newEnds = Date.now() + Math.max(left, ANTI_SNIPE_MS);
+
+            sfx.bid();
+            try { navigator.vibrate?.(40); } catch (e) { }
             await updateDoc(roomRef, {
                 currentBid: val,
                 highestBidder: user.uid,
-                timerEnds: Date.now() + 20000
+                timerEnds: newEnds
             });
             input.value = '';
         };
 
-        // Arrancar
-        initAuth();
+        $('manual-room-id')?.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter') checkManualJoin();
+        });
+        $('player-name-input')?.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter') joinGame();
+        });
+        $('player-bid-input')?.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter') placeBid();
+        });
 
+        initAuth();
     </script>
 </body>
 
